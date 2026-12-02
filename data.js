@@ -124,7 +124,8 @@
     };
 
 // ------------------- Player headshot URLs -------------------
-    // Official headshot URLs (from carltonfc.com.au), keyed by jersey number.
+    // Official headshot URLs (from carltonfc.com.au), keyed by 2026 jersey number (photoNumber
+    // in app.src.jsx looks them up by player, so a 2027 number never shows the old owner's face).
     // Local files in players/<number>.(png|jpg|webp) always take priority.
     const PLAYER_PHOTOS = {
       2: 'https://s.afl.com.au/staticfile/AFL%20Tenant/AFL/Players/ChampIDImages/AFL/2026014/1021353.png?im=Scale,width=0.5,height=0.5',
@@ -1810,15 +1811,16 @@
 // =====================================================================
 // 2027 SEASON
 // =====================================================================
-// List changes since the end of 2026 (as at 25 Nov 2026, after the national and rookie drafts).
+// List changes since the end of 2026 (as at 30 Nov 2026, after the drafts).
 // Sources: carltonfc.com.au list-change and draft announcements, AFL.com.au "Ins and outs"
 // (Nov 2026), Zero Hanger (Saad, 5 Oct), Carlton trade hub (Amartey, O'Keeffe, Riley, Whitfield),
-// AFL squad API (Parker). Draftee heights and birthdates: draftguru.com.au (25 Nov), until the
+// AFL squad API (Parker). Jumper numbers: carltonfc.com.au (29 and 30 Nov). Leach: carltonfc.com.au
+// (26 Nov; height 200cm), birthdate from Rookie Me Central. Draftee heights and birthdates: draftguru.com.au (25 Nov), until the
 // AFL squad API (compSeason 102) lists them.
 // To add a move: put the player's exact 2026 name in `out`, or add a full
 // player record to `in`. The 2027 list below is derived automatically.
     const LIST_CHANGES_2027 = {
-      asAt: '25 Nov 2026',
+      asAt: '30 Nov 2026',
       out: [
         { name: 'Zac Williams',     how: 'Retired', date: '8 Nov', note: 'Delisted 9 Sep, then retired' },
         { name: 'Jordan Boyd',      how: 'Delisted', date: '9 Sep' },
@@ -1835,31 +1837,55 @@
         { name: 'Flynn Riley',      how: 'Traded', date: 'Oct', note: 'To Collingwood (requested move); Carlton received a draft pick' },
       ],
       in: [
-        { id: 101, number: null, name: 'Joel Amartey', height: 195, dob: '1999-09-02', position: 'FWD', recruit: true, aflId: 'CD_I1008091',
+        { id: 101, number: 20, name: 'Joel Amartey', height: 195, dob: '1999-09-02', position: 'FWD', recruit: true, aflId: 'CD_I1008091',
           how: 'Free agency', from: 'Sydney', note: 'Key forward; Sydney got compensation pick 36' },
-        { id: 102, number: null, name: 'Lachie Whitfield', height: 185, dob: '1994-07-18', position: 'DEF', recruit: true, aflId: 'CD_I294305',
+        { id: 102, number: 21, name: 'Lachie Whitfield', height: 185, dob: '1994-07-18', position: 'DEF', recruit: true, aflId: 'CD_I294305',
           how: 'Trade', from: 'GWS', note: 'Carlton gave picks 25, 26 + 2028 3rd round; got picks 31 and 50' },
-        { id: 103, number: null, name: 'Wil Parker', height: 180, dob: '2002-05-29', position: 'DEF', recruit: true, aflId: 'CD_I1012873',
+        { id: 103, number: 6, name: 'Wil Parker', height: 180, dob: '2002-05-29', position: 'DEF', recruit: true, aflId: 'CD_I1012873',
           how: 'Delisted free agency', from: 'Collingwood', note: 'Former cricketer; 14 games for the Pies' },
-        { id: 104, number: null, name: 'Cody Walker', height: 186, dob: '2008-01-26', position: 'MID', recruit: true, aflId: null,
+        { id: 104, number: 1, name: 'Cody Walker', height: 186, dob: '2008-01-26', position: 'MID', recruit: true, aflId: null,
           how: 'Draft pick 3 (father-son)', from: 'Bendigo Pioneers', note: 'Son of Andrew Walker; Carlton matched Richmond’s bid' },
-        { id: 105, number: null, name: 'Harvey Spawton-Guy', height: 195, dob: '2008-09-08', position: 'FWD', recruit: true, aflId: null,
+        { id: 105, number: 16, name: 'Harvey Spawton-Guy', height: 195, dob: '2008-09-08', position: 'FWD', recruit: true, aflId: null,
           how: 'Draft pick 32', from: 'West Perth', note: 'Key forward' },
-        { id: 106, number: null, name: 'Jackson Watkins', height: 186, dob: '2008-10-04', position: 'FWD', recruit: true, aflId: null,
+        { id: 106, number: 28, name: 'Jackson Watkins', height: 186, dob: '2008-10-04', position: 'FWD', recruit: true, aflId: null,
           how: 'Draft pick 37', from: 'Calder Cannons', note: 'Medium forward' },
-        { id: 107, number: null, name: 'Ethan Herbert', height: 201, dob: '2008-11-01', position: 'RUCK', recruit: true, aflId: null,
+        { id: 107, number: 33, name: 'Ethan Herbert', height: 201, dob: '2008-11-01', position: 'RUCK', recruit: true, aflId: null,
           how: 'Draft pick 46', from: 'North Adelaide', note: 'Ruck; pick 46 came from a live trade' },
-        { id: 108, number: null, name: 'Marcus Prasad', height: 168, dob: '2008-03-23', position: 'FWD', recruit: true, aflId: null,
+        { id: 108, number: 32, name: 'Marcus Prasad', height: 168, dob: '2008-03-23', position: 'FWD', recruit: true, aflId: null,
           how: 'Rookie draft pick 8', from: 'Dandenong Stingrays', note: 'Small forward' },
+        { id: 109, number: 37, name: 'Jai Leach', height: 200, dob: '2007-11-24', position: 'FWD', recruit: true, aflId: null,
+          how: 'Category B First Nations rookie', from: 'Oakleigh Chargers', note: 'Forward/ruck; first AFL player from the Eddie Betts Foundation' },
       ],
-      pending: [
-        { what: 'Jumper numbers for the new players', note: 'Not announced yet' },
+      // Players who stayed but changed jumper for 2027 (2026 pages keep the old number)
+      renumbered: [
+        { name: 'Matthew Carroll', from: 32, number: 8, date: '29 Nov', note: 'Favourite player growing up: Matthew Kreuzer' },
       ],
+      pending: [],
+    };
+
+    // New players have no AFL headshot in Carlton colours yet, so these are the club's own announcement
+    // pictures (carltonfc.com.au, by player id; all served at 1064x600) cropped to the face: cx = face
+    // centre across the picture, top = top of the square, size = side of the square as a share of the height.
+    // Replace with headshots once the club's player pages have them.
+    const CLUB_PHOTO = (path) => `https://resources.carltonfc.com.au/photo-resources/2026/${path}?width=1064&height=600`;
+    const RECRUIT_PHOTOS = {
+      101: { src: CLUB_PHOTO('10/02/4480d979-f47b-454d-bf86-715d805c9176/973-COMM-Trade-Period-Creative-Web-Amartey.jpg'), cx: 0.516, top: 0.02, size: 0.42 },   // Amartey
+      102: { src: CLUB_PHOTO('10/13/53e66c27-4af3-4f96-accc-512ed9a0164a/973-COMM-Trade-Period-Creative-Web-Whitfield.jpg'), cx: 0.489, top: 0, size: 0.38 },   // Whitfield
+      103: { src: CLUB_PHOTO('11/04/dac435b3-ab17-4ed4-96ab-14c76d30a2c3/Parker4x5-3.png'), cx: 0.4, top: 0, size: 0.7 },   // Parker
+      104: { src: CLUB_PHOTO('11/25/39636a17-0201-45b4-8309-cd2a138ef8f2/1203-COMM-Cody-Walker-Carousel-Family-2.jpg'), cx: 0.559, top: 0.07, size: 0.6 },   // Walker
+      105: { src: CLUB_PHOTO('11/20/6a6cb9e4-fca4-45cf-b796-4b09012cd289/1124-COMM-AFL-Draft-Creative-Web-1-.jpg'), cx: 0.489, top: 0.089, size: 0.38 },   // Spawton-Guy
+      106: { src: CLUB_PHOTO('11/20/1e5d6705-ce60-49bf-a23d-dd094e573cf9/1124-COMM-AFL-Draft-Creative-Web.jpg'), cx: 0.469, top: 0.095, size: 0.36 },   // Watkins
+      107: { src: CLUB_PHOTO('11/20/37bef6c9-219e-4ab7-9855-ab80d8eb93fc/1124-COMM-AFL-Draft-Creative-Web-2-.jpg'), cx: 0.53, top: 0.09, size: 0.36 },   // Herbert
+      108: { src: CLUB_PHOTO('11/23/36b4eca6-5879-425c-bb8c-9747d5f12c8c/1124-COMM-AFL-Draft-Creative-Web-3-.jpg'), cx: 0.499, top: 0.09, size: 0.38 },   // Prasad
+      109: { src: CLUB_PHOTO('11/26/b5e1f295-346b-400f-a5f9-4c92dadfc329/1124-COMM-AFL-Draft-Creative-Web.jpg'), cx: 0.501, top: 0.095, size: 0.36 },   // Leach
     };
 
     const CARLTON_PLAYERS_2027 = CARLTON_PLAYERS
       .filter(p => !LIST_CHANGES_2027.out.some(o => o.name === p.name))
-      .map(p => ({ ...p, recruit: false }))
+      .map(p => {
+        const moved = LIST_CHANGES_2027.renumbered.find(r => r.name === p.name);
+        return { ...p, recruit: false, ...(moved ? { number: moved.number } : {}) };
+      })
       .concat(LIST_CHANGES_2027.in.map(({ how, from, note, ...p }) => p));
 
     // From Squiggle (api.squiggle.com.au, 28 Nov 2026). From R17 the AFL hasn't fixed days or times yet:

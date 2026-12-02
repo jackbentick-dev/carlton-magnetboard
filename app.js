@@ -172,15 +172,36 @@ const PHOTO_EXTS = ['png', 'jpg', 'webp'];
 const LOCAL_PHOTOS_FIRST = location.protocol === 'file:';
 const deadPhotoSrc = new Set(); // sources that failed once this visit; never retried
 
+// Photos are filed under 2026 numbers. Look them up by player, not by the number they wear now:
+// Carroll (8 in 2027) keeps his own face, and a recruit in a hand-me-down number uses RECRUIT_PHOTOS.
+const photoNumber = player => (CARLTON_PLAYERS.find(p => p.id === player.id) || {}).number;
+
+// Blow the picture up so the crop square fills the circle (a share of the circle's own size throughout)
+const CLUB_PHOTO_SHAPE = 1064 / 600;
+const cropStyle = ({
+  cx,
+  top,
+  size
+}) => ({
+  position: 'absolute',
+  maxWidth: 'none',
+  height: `${100 / size}%`,
+  width: `${100 * CLUB_PHOTO_SHAPE / size}%`,
+  top: `${-100 * top / size}%`,
+  left: `${50 - 100 * cx * CLUB_PHOTO_SHAPE / size}%`
+});
 const PlayerPhoto = ({
   player,
   size = 36
 }) => {
   const [, bump] = useState(0);
   const [ready, setReady] = useState(null); // { src, fade }: which source has loaded, and whether to fade
-  const local = player.number == null ? [] : PHOTO_EXTS.map(ext => `players/${player.number}.${ext}`);
-  const cdn = PLAYER_PHOTOS[player.number] ? [PLAYER_PHOTOS[player.number]] : [];
-  const src = (LOCAL_PHOTOS_FIRST ? [...local, ...cdn] : [...cdn, ...local]).find(s => !deadPhotoSrc.has(s));
+  const photoNo = photoNumber(player);
+  const local = photoNo == null ? [] : PHOTO_EXTS.map(ext => `players/${photoNo}.${ext}`);
+  const cdn = PLAYER_PHOTOS[photoNo] ? [PLAYER_PHOTOS[photoNo]] : [];
+  const crop = photoNo == null ? RECRUIT_PHOTOS[player.id] : null;
+  const club = crop ? [crop.src] : [];
+  const src = (LOCAL_PHOTOS_FIRST ? [...local, ...cdn, ...club] : [...cdn, ...local, ...club]).find(s => !deadPhotoSrc.has(s));
   if (!src) {
     return /*#__PURE__*/React.createElement("div", {
       style: {
@@ -192,14 +213,14 @@ const PlayerPhoto = ({
         alignItems: 'center',
         justifyContent: 'center',
         color: '#fff',
-        fontSize: size * (player.number == null ? 0.36 : 0.44),
+        fontSize: size * (photoNo == null ? 0.36 : 0.44),
         fontWeight: '600',
         fontFamily: "'Oswald', 'Inter', sans-serif",
         boxShadow: `0 2px 8px rgba(13,28,54,0.5), inset 0 1px 0 rgba(255,255,255,0.1)`,
         border: '2px solid rgba(255,255,255,0.2)',
         flexShrink: 0
       }
-    }, player.number == null ? player.name.split(' ').map(w => w[0]).join('').slice(0, 2) : numLabel(player));
+    }, photoNo == null ? player.name.split(' ').map(w => w[0]).join('').slice(0, 2) : numLabel(player));
   }
   return /*#__PURE__*/React.createElement("div", {
     style: {
@@ -210,7 +231,8 @@ const PlayerPhoto = ({
       boxShadow: `0 2px 8px rgba(13,28,54,0.5)`,
       border: '2px solid rgba(255,255,255,0.2)',
       flexShrink: 0,
-      overflow: 'hidden'
+      overflow: 'hidden',
+      position: 'relative'
     }
   }, /*#__PURE__*/React.createElement("img", {
     key: src,
@@ -234,10 +256,12 @@ const PlayerPhoto = ({
       bump(n => n + 1);
     },
     style: {
-      width: '100%',
-      height: '100%',
-      objectFit: 'cover',
-      objectPosition: 'top center',
+      ...(crop ? cropStyle(crop) : {
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover',
+        objectPosition: 'top center'
+      }),
       opacity: ready && ready.src === src ? 1 : 0,
       transition: ready && ready.src === src && ready.fade ? 'opacity 200ms ease' : 'none'
     }
@@ -1857,7 +1881,7 @@ const ListPanel = () => {
       overflow: 'auto',
       padding: '0 16px 12px'
     }
-  }, sectionHead('ARRIVALS', '#4ade80', L.in.length), L.in.map(r => row('in' + r.id, r, r.name, `${r.how} from ${r.from}${r.note ? ' • ' + r.note : ''}`, '#4ade80', 'NEW')), groups.map(([label, items]) => /*#__PURE__*/React.createElement(React.Fragment, {
+  }, sectionHead('ARRIVALS', '#4ade80', L.in.length), L.in.map(r => row('in' + r.id, r, r.name, `${r.how} from ${r.from}${r.note ? ' • ' + r.note : ''}`, '#4ade80', '#' + numLabel(r))), L.renumbered && L.renumbered.length > 0 && sectionHead('NEW NUMBER', '#60a5fa', L.renumbered.length), (L.renumbered || []).map(r => row('num' + r.name, S_PLAYERS.find(p => p.name === r.name), r.name, `From #${r.from} to #${r.number}${r.note ? ' • ' + r.note : ''}`, '#60a5fa', '#' + r.number)), groups.map(([label, items]) => /*#__PURE__*/React.createElement(React.Fragment, {
     key: label
   }, sectionHead(label.toUpperCase(), '#f87171', items.length), items.map(o => row('out' + o.name, o.player, o.name, `${o.how}${o.note ? ' • ' + o.note : ''}`, 'rgba(255,255,255,0.4)', o.date)))), L.pending && L.pending.length > 0 && sectionHead('STILL TO COME', '#fbbf24'), (L.pending || []).map((pd, i) => row('pd' + i, null, pd.what, pd.note, '#fbbf24', 'PENDING'))));
 };
