@@ -124,8 +124,8 @@
 
       if (!src) {
         return (
-          <div style={{
-            width: size, height: size, borderRadius: '50%',
+          <div data-photo="" style={{
+            width: size, height: size, borderRadius: '50%', boxSizing: 'border-box',
             background: `linear-gradient(145deg, ${CARLTON_NAVY_LIGHT} 0%, ${CARLTON_NAVY} 100%)`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             color: '#fff', fontSize: size * (photoNo == null ? 0.36 : 0.44), fontWeight: '600',
@@ -140,8 +140,8 @@
       }
 
       return (
-        <div style={{
-          width: size, height: size, borderRadius: '50%',
+        <div data-photo="" style={{
+          width: size, height: size, borderRadius: '50%', boxSizing: 'border-box',
           background: `linear-gradient(145deg, ${CARLTON_NAVY_LIGHT} 0%, ${CARLTON_NAVY} 100%)`,
           boxShadow: `0 2px 8px rgba(13,28,54,0.5)`,
           border: '2px solid rgba(255,255,255,0.2)',
@@ -1329,106 +1329,317 @@
       );
     };
 
-    // Premium Magnet Component
-    const Magnet = ({ player, style, onMouseDown, onClick, onDoubleClick, onDragStart, onPointerDown, isDragging }) => {
+    // The player card on the board. One size for every player, on the ground, on the bench and in the
+    // hand; `k` scales the whole card with the ground (see useCardScale). Never size it by its text.
+    const CARD_W = 172, CARD_H = 58;
+    const splitName = (name) => {
+      const i = name.indexOf(' ');
+      return i < 0 ? ['', name] : [name.slice(0, i), name.slice(i + 1)];
+    };
+
+    const MagnetCard = React.memo(({ player, k = 1, lifted = false, enter = false }) => {
       const age = calculateAge(player.dob);
+      const [first, last] = splitName(player.name);
+      const photo = 38 * k, num = 27 * k, gap = 7 * k, pad = 9 * k;
+      const textW = CARD_W * k - 4 - pad * 2 - photo - num - gap * 2;
+      const lastSize = Math.max(7, Math.min(13.5 * k, textW / (last.length * 0.64)));   // long surnames shrink to fit
+      const line = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+      const shadow = (big) => ({
+        position: 'absolute', inset: 0, borderRadius: 14 * k, pointerEvents: 'none',
+        boxShadow: big ? '0 22px 44px rgba(0,0,0,0.55), 0 6px 14px rgba(0,0,0,0.35)' : '0 4px 12px rgba(0,0,0,0.4)',
+        opacity: big === lifted ? 1 : 0, transition: `opacity 180ms ${EASE_OUT}`,
+      });
 
       return (
-        <div
-          draggable
-          onDragStart={onDragStart}
-          onMouseDown={onMouseDown}
-          onPointerDown={onPointerDown}
-          onClick={onClick}
-          onDoubleClick={onDoubleClick}
-          style={{
-            position: 'absolute',
-            cursor: isDragging ? 'grabbing' : 'grab',
-            userSelect: 'none',
-            touchAction: 'none',
-            transition: isDragging ? 'none' : 'transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease',
-            transform: isDragging ? 'scale(1.08)' : 'scale(1)',
-            zIndex: isDragging ? 1000 : 10,
-            ...style,
-          }}
-        >
-          <div className="magnet-enter" style={{
-            background: `linear-gradient(145deg, ${CARLTON_NAVY_LIGHT} 0%, ${CARLTON_NAVY} 50%, ${CARLTON_NAVY_DARK} 100%)`,
+        <div data-card={player.id} className={enter ? 'magnet-enter' : undefined} style={{
+          position: 'relative', boxSizing: 'border-box', width: CARD_W * k, height: CARD_H * k,
+        }}>
+          <div style={shadow(false)}/>
+          <div style={shadow(true)}/>
+          <div style={{
+            position: 'absolute', inset: 0, boxSizing: 'border-box', borderRadius: 14 * k,
+            background: `linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 50%), linear-gradient(145deg, ${CARLTON_NAVY_LIGHT} 0%, ${CARLTON_NAVY} 50%, ${CARLTON_NAVY_DARK} 100%)`,
             border: player.captain ? '2px solid #fbbf24' : '1px solid rgba(255,255,255,0.2)',
-            borderRadius: '14px',
-            padding: '8px 12px',
-            minWidth: '150px',
-            boxShadow: isDragging
-              ? `0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(59,130,246,0.3), inset 0 1px 0 rgba(255,255,255,0.1)`
-              : `0 4px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08)`,
-            position: 'relative',
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)',
+            padding: `0 ${pad + (player.captain ? 0 : 1)}px`,
+            display: 'flex', alignItems: 'center', gap,
           }}>
-            {/* Subtle gradient overlay */}
-            <div style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 50%)',
-              borderRadius: '14px',
-              pointerEvents: 'none',
-            }}/>
-
-
-            {player.captain && (
-              <div style={{
-                position: 'absolute', top: -8, right: -8,
-                background: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)',
-                color: '#000',
-                fontSize: '11px', fontWeight: '900',
-                width: '22px', height: '22px', borderRadius: '50%',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 2px 8px rgba(251,191,36,0.4)',
-                border: '2px solid rgba(255,255,255,0.3)',
-              }}>C</div>
-            )}
-
-            {player.recruit && (
-              <div style={{
-                position: 'absolute', top: -6, left: 12,
-                background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
-                color: '#fff',
-                fontSize: '8px', fontWeight: '700',
-                padding: '2px 6px', borderRadius: '6px',
-                boxShadow: '0 2px 6px rgba(34,197,94,0.4)',
-                letterSpacing: '0.5px',
-              }}>NEW</div>
-            )}
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '9px', position: 'relative' }}>
-              <PlayerPhoto player={player} size={42} />
-              <span style={{
-                color: '#fff', fontWeight: '600', fontSize: '25px',
-                fontFamily: "'Oswald', 'Inter', sans-serif",
-                lineHeight: 1, letterSpacing: '0.5px',
-                textShadow: '0 2px 5px rgba(0,0,0,0.55)',
-                minWidth: '28px', textAlign: 'center', flexShrink: 0,
-              }}>{numLabel(player)}</span>
-              <div style={{ flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{
-                    color: '#fff', fontWeight: '700', fontSize: '13px',
-                    textShadow: '0 1px 2px rgba(0,0,0,0.3)',
-                    letterSpacing: '0.3px',
-                  }}>{player.name}</span>
-                </div>
-                <div style={{
-                  display: 'flex', gap: '6px', marginTop: '3px',
-                  color: 'rgba(255,255,255,0.55)', fontSize: '10px',
-                  fontWeight: '500',
-                }}>
-                  <span>{player.height}cm</span>
-                  <span style={{ opacity: 0.4 }}>•</span>
-                  <span>{age === null ? 'age tbc' : `${age}y`}</span>
-                </div>
+            <PlayerPhoto player={player} size={photo} />
+            <span style={{
+              color: '#fff', fontWeight: '600', fontSize: 24 * k,
+              fontFamily: "'Oswald', 'Inter', sans-serif", lineHeight: 1,
+              textShadow: '0 2px 5px rgba(0,0,0,0.55)',
+              width: num, textAlign: 'center', flexShrink: 0,
+            }}>{numLabel(player)}</span>
+            <div style={{ flex: 1, minWidth: 0, lineHeight: 1.18 }}>
+              <div style={{ ...line, color: 'rgba(255,255,255,0.6)', fontSize: Math.max(8.5, 10.5 * k), fontWeight: '600' }}>{first}</div>
+              <div style={{ ...line, color: '#fff', fontSize: lastSize, fontWeight: '700', letterSpacing: '0.1px' }}>{last}</div>
+              <div style={{ ...line, color: 'rgba(255,255,255,0.45)', fontSize: Math.max(8.5, 9.5 * k), fontWeight: '500', fontVariantNumeric: 'tabular-nums' }}>
+                {player.height}cm{age === null ? '' : ` · ${age}y`}
               </div>
             </div>
           </div>
+
+          {player.captain && (
+            <div style={{
+              position: 'absolute', top: -7 * k, right: -7 * k,
+              background: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)',
+              color: '#000', fontSize: 11 * k, fontWeight: '900', boxSizing: 'border-box',
+              width: 21 * k, height: 21 * k, borderRadius: '50%',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              boxShadow: '0 2px 8px rgba(251,191,36,0.4)', border: '2px solid rgba(255,255,255,0.3)',
+            }}>C</div>
+          )}
+          {player.recruit && (
+            <div style={{
+              position: 'absolute', top: -6 * k, left: 12 * k,
+              background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
+              color: '#fff', fontSize: 8, fontWeight: '700', padding: '2px 6px', borderRadius: '6px',
+              boxShadow: '0 2px 6px rgba(34,197,94,0.4)', letterSpacing: '0.5px',
+            }}>NEW</div>
+          )}
         </div>
       );
+    });
+
+    // Over another player: what letting go will do
+    const SwapMark = ({ k, label }) => (
+      <div style={{
+        position: 'absolute', inset: -3, borderRadius: 16 * k, border: '2px solid rgba(255,255,255,0.9)',
+        pointerEvents: 'none', display: 'flex', justifyContent: 'center',
+      }}>
+        <span style={{
+          position: 'absolute', top: '100%', marginTop: '5px', whiteSpace: 'nowrap',
+          background: 'rgba(6,13,26,0.92)', color: '#fff', fontSize: '11px', fontWeight: '700',
+          padding: '4px 9px', borderRadius: '8px',
+        }}>{label}</span>
+      </div>
+    );
+
+    // How big cards are drawn: three fit across the ground, five fit along the bench
+    const useCardScale = (fieldRef, benchRef) => {
+      const [k, setK] = useState(1);
+      useLayoutEffect(() => {
+        const measure = () => {
+          const f = fieldRef.current ? fieldRef.current.offsetWidth : 0;
+          const b = benchRef.current ? benchRef.current.offsetWidth : 0;
+          if (!f || !b) return;
+          const fit = Math.min(f / 545, (b - 150) / (5 * CARD_W));
+          setK(Math.round(Math.max(0.76, Math.min(1.2, fit)) * 100) / 100);
+        };
+        measure();
+        if (typeof ResizeObserver !== 'function') return;
+        const ro = new ResizeObserver(measure);
+        ro.observe(fieldRef.current);
+        ro.observe(benchRef.current);
+        return () => ro.disconnect();
+      }, []);
+      return k;
+    };
+
+    // One step of a spring (damping 1 = no overshoot; response = seconds to get there)
+    const springStep = (st, key, target, dt, damping, response) => {
+      const w = 2 * Math.PI / response, vk = 'v' + key;
+      for (let left = dt; left > 0; left -= 0.004) {
+        const h = Math.min(0.004, left);
+        st[vk] += (w * w * (target - st[key]) - 2 * damping * w * st[vk]) * h;
+        st[key] += st[vk] * h;
+      }
+    };
+
+    // Dragging cards (mouse, pen and touch): the card in the hand is the same card that lands.
+    // A press becomes a drag after a few pixels, so a click still opens the player's card. The card in
+    // the hand is moved by writing its transform directly; React only hears about a new landing spot.
+    //   findSpot(pointerX, pointerY, cardX, cardY, player) -> { key, ... } or null
+    //   land(spot, player, source) -> { x, y } centre to glide to, or null to fade away
+    const useCardDrag = ({ k, findSpot, land }) => {
+      const [held, setHeld] = useState(null);     // { player, source, dropping }
+      const [spot, setSpot] = useState(null);
+      const ghost = useRef(null);
+      const press = useRef(null);
+      const L = useRef(null);                     // the card in the hand: positions, speeds, where it's heading
+      const fns = useRef({});
+      fns.current = { k, findSpot, land };
+
+      const paint = () => {
+        const l = L.current;
+        if (l && ghost.current) ghost.current.style.transform = `translate3d(${l.x}px, ${l.y}px, 0) translate(-50%, -50%) scale(${l.s})`;
+      };
+      const finish = () => {
+        if (!L.current) return;
+        cancelAnimationFrame(L.current.raf);
+        L.current = null;
+        document.documentElement.classList.remove('card-drag');
+        setHeld(null); setSpot(null);
+      };
+      const tick = (now) => {
+        const l = L.current;
+        if (!l) return;
+        const dt = Math.min(0.032, Math.max(0.001, (now - l.t) / 1000));
+        l.t = now;
+        if (l.to) {
+          springStep(l, 'x', l.to.x, dt, l.damp, 0.32);
+          springStep(l, 'y', l.to.y, dt, l.damp, 0.32);
+          springStep(l, 's', l.to.s, dt, l.to.s === 1 ? 0.6 : 1, 0.3);
+          paint();
+          const still = Math.abs(l.x - l.to.x) < 0.3 && Math.abs(l.y - l.to.y) < 0.3 && Math.abs(l.s - l.to.s) < 0.002
+            && Math.abs(l.vx) + Math.abs(l.vy) < 8 && Math.abs(l.vs) < 0.05;
+          if (still) { finish(); return; }
+        } else {
+          // The grab point eases to a comfortable spot inside the card (only ever moves when picked up from the list)
+          springStep(l, 'ox', l.tox, dt, 1, 0.28);
+          springStep(l, 'oy', l.toy, dt, 1, 0.28);
+          springStep(l, 's', 1.05, dt, 0.8, 0.3);
+          l.x = l.px + l.ox; l.y = l.py + l.oy;
+          paint();
+        }
+        l.raf = requestAnimationFrame(tick);
+      };
+
+      const look = () => {
+        const l = L.current;
+        const next = fns.current.findSpot(l.px, l.py, l.px + l.tox, l.py + l.toy, l.player);
+        const changed = (next && next.key) !== (l.spot && l.spot.key);
+        l.spot = next;
+        if (changed) setSpot(next);
+      };
+
+      const begin = (e) => {
+        const p = press.current, k = fns.current.k;
+        const W = CARD_W * k, H = CARD_H * k;
+        // Caught again while still gliding home? Carry on from where it is on screen.
+        const flying = L.current && L.current.player.id === p.player.id ? { x: L.current.x, y: L.current.y, s: L.current.s } : null;
+        if (L.current) finish();
+        let cx = p.rect.left + p.rect.width / 2, cy = p.rect.top + p.rect.height / 2, s0 = 1;
+        if (flying) { cx = flying.x; cy = flying.y; s0 = flying.s; }
+        else if (p.source === 'list') {
+          // Start exactly over the row's photo, at its size, so the row turns into the card
+          const ph = p.el.querySelector('[data-photo]');
+          const r = ph && ph.getBoundingClientRect();
+          if (r && r.width) {
+            s0 = r.width / (38 * k);
+            cx = r.left + r.width / 2 - s0 * ((10 + 19) * k - W / 2);
+          }
+        }
+        const ox = cx - p.x, oy = cy - p.y;
+        const within = (v, m) => Math.max(-m, Math.min(m, v));
+        L.current = {
+          player: p.player, source: p.source, home: p.el, homeScale: p.source === 'list' ? s0 : 1,
+          px: e.clientX, py: e.clientY, x: cx, y: cy, s: s0, vx: 0, vy: 0, vs: 0,
+          ox, oy, vox: 0, voy: 0, tox: within(ox, W / 2 - 18 * k), toy: within(oy, H / 2 - 10 * k),
+          trail: [], spot: null, to: null, damp: 1, t: performance.now(),
+        };
+        if (REDUCED_MOTION) Object.assign(L.current, { ox: L.current.tox, oy: L.current.toy, s: 1.05 });
+        try { p.el.setPointerCapture(e.pointerId); } catch {}
+        document.documentElement.classList.add('card-drag');
+        setHeld({ player: p.player, source: p.source, dropping: false });
+        L.current.raf = requestAnimationFrame(tick);
+      };
+
+      const glide = (to) => {
+        const l = L.current;
+        l.to = to;
+        const a = l.trail[0], b = l.trail[l.trail.length - 1];
+        if (a && b && b.t > a.t && performance.now() - b.t < 60) {
+          const cap = (v) => Math.max(-1800, Math.min(1800, v));
+          l.vx = cap((b.x - a.x) / (b.t - a.t) * 1000);
+          l.vy = cap((b.y - a.y) / (b.t - a.t) * 1000);
+        }
+        l.damp = Math.hypot(l.vx, l.vy) > 300 ? 0.85 : 1;   // only a thrown card may overshoot
+        document.documentElement.classList.remove('card-drag');
+        setSpot(null);
+        if (REDUCED_MOTION) { finish(); return; }
+        setHeld({ player: l.player, source: l.source, dropping: true });
+      };
+      const goHome = () => {
+        const l = L.current;
+        if (!l.home.isConnected) { finish(); return; }
+        if (l.source === 'list') {
+          const ph = l.home.querySelector('[data-photo]').getBoundingClientRect();
+          const k = fns.current.k;
+          glide({ x: ph.left + ph.width / 2 - l.homeScale * (29 * k - CARD_W * k / 2), y: ph.top + ph.height / 2, s: l.homeScale });
+        } else {
+          const r = l.home.getBoundingClientRect();
+          glide({ x: r.left + r.width / 2, y: r.top + r.height / 2, s: 1 });
+        }
+      };
+      const fadeAway = () => {
+        const el = ghost.current;
+        cancelAnimationFrame(L.current.raf);
+        document.documentElement.classList.remove('card-drag');
+        setSpot(null);
+        if (!el || !el.animate) { finish(); return; }
+        const mine = L.current, from = el.style.transform;
+        mine.to = { x: mine.x, y: mine.y, s: mine.s };
+        const done = () => { if (L.current === mine) finish(); };
+        const a = el.animate([{ opacity: 1, transform: from }, { opacity: 0, transform: REDUCED_MOTION ? from : `${from} scale(0.92)` }], { duration: 160, easing: EASE_OUT, fill: 'forwards' });
+        a.onfinish = done; a.oncancel = done;
+      };
+
+      const startPress = (e, player, source) => {
+        if (e.button > 0 || press.current || (L.current && !L.current.to)) return;
+        press.current = { id: e.pointerId, player, source, el: e.currentTarget, rect: e.currentTarget.getBoundingClientRect(), x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' };
+      };
+
+      useEffect(() => {
+        const move = (e) => {
+          const p = press.current;
+          if (!p || e.pointerId !== p.id) return;
+          if (!p.on) {
+            const dx = e.clientX - p.x, dy = e.clientY - p.y;
+            if (Math.hypot(dx, dy) < (p.touch ? 8 : 4)) return;
+            if (p.touch && p.source === 'list' && Math.abs(dy) > Math.abs(dx) * 1.4) { press.current = null; return; }  // scrolling the list
+            p.on = true;
+            begin(e);
+          }
+          const l = L.current;
+          if (!l) { press.current = null; return; }
+          l.px = e.clientX; l.py = e.clientY;
+          l.trail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+          while (l.trail.length > 2 && performance.now() - l.trail[0].t > 80) l.trail.shift();
+          look();
+        };
+        const up = (e) => {
+          const p = press.current;
+          if (!p || e.pointerId !== p.id) return;
+          press.current = null;
+          if (!p.on || !L.current) return;
+          // This was a drag, so it isn't also a click
+          const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+          window.addEventListener('click', stop, true);
+          setTimeout(() => window.removeEventListener('click', stop, true), 40);
+          const l = L.current;
+          if (e.type === 'pointercancel' || !l.spot || (l.spot.zone === 'list' && l.source === 'list')) { goHome(); return; }
+          const at = fns.current.land(l.spot, l.player, l.source);
+          if (at) glide({ ...at, s: 1 }); else fadeAway();
+        };
+        const key = (e) => {
+          if (e.key !== 'Escape' || !press.current || !press.current.on) return;
+          e.stopPropagation();
+          press.current = null;
+          goHome();
+        };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+        window.addEventListener('keydown', key, true);
+        return () => {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', up);
+          window.removeEventListener('pointercancel', up);
+          window.removeEventListener('keydown', key, true);
+          finish();
+        };
+      }, []);
+
+      useLayoutEffect(paint);
+
+      const layer = held && ReactDOM.createPortal(
+        <div ref={ghost} style={{ position: 'fixed', left: 0, top: 0, zIndex: 2400, pointerEvents: 'none', willChange: 'transform' }}>
+          <MagnetCard player={held.player} k={k} lifted={!held.dropping} />
+        </div>, document.body);
+
+      return { held, spot, layer, startPress };
     };
 
     // AFL field — bird's-eye oval at true proportions (165m x 138m, 1m ≈ 3px)
@@ -1544,7 +1755,7 @@
     );
 
     // Premium Sidebar
-    const Sidebar = ({ players, selected, onDragStart, onRemovePlayer, onPointerStart, onOpenCard, filter, setFilter, query, setQuery, fieldCount, interchangeCount }) => {
+    const Sidebar = ({ sideRef, players, selected, heldId, removing, onPointerStart, onOpenCard, filter, setFilter, query, setQuery, fieldCount, interchangeCount }) => {
       const totalSelected = fieldCount + interchangeCount;
       const isComplete = fieldCount === 18 && interchangeCount === 5;
       const searchRef = useRef(null);
@@ -1560,24 +1771,24 @@
 
       const { comp, warnings } = teamBalance(selected, fieldCount);
 
-      const handleDrop = (e) => {
-        e.preventDefault();
-        const data = e.dataTransfer.getData('player');
-        if (!data) return;
-        const player = JSON.parse(data);
-        onRemovePlayer(player);
-      };
-
       return (
         <div
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={handleDrop}
+          ref={sideRef}
           style={{
-            width: '300px', height: '100%',
+            width: '300px', height: '100%', position: 'relative',
             background: `linear-gradient(180deg, ${CARLTON_NAVY_LIGHT} 0%, ${CARLTON_NAVY} 50%, ${CARLTON_NAVY_DARK} 100%)`,
             borderLeft: '1px solid rgba(255,255,255,0.08)',
             display: 'flex', flexDirection: 'column',
           }}>
+          {/* Holding a card from the board over the list: letting go takes them off */}
+          <div style={{
+            position: 'absolute', inset: 0, zIndex: 20, pointerEvents: 'none',
+            background: 'rgba(6,13,26,0.82)', boxShadow: 'inset 0 0 0 2px rgba(255,255,255,0.35)',
+            display: 'flex', justifyContent: 'center',
+            color: '#fff', fontSize: '14px', fontWeight: '700',
+            alignItems: 'flex-start', paddingTop: '196px',
+            opacity: removing ? 1 : 0, transition: `opacity 150ms ${EASE_OUT}`,
+          }}>Let go to take off the board</div>
           <div style={{ padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
             {/* Carlton Logo & Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '18px' }}>
@@ -1728,18 +1939,17 @@
                 return (
                   <div
                     key={player.id}
-                    draggable
-                    onDragStart={(e) => onDragStart(e, player)}
-                    onPointerDown={(e) => onPointerStart && onPointerStart(e, player, 'sidebar')}
+                    onPointerDown={(e) => onPointerStart(e, player, 'list')}
                     onClick={(e) => onOpenCard && onOpenCard(e, player)}
                     className="side-row"
                     style={{
                       borderRadius: '12px',
                       padding: '12px 14px',
                       marginBottom: '8px',
-                      cursor: 'grab',
+                      cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none',
                       touchAction: 'pan-y',
                       display: 'flex', alignItems: 'center', gap: '12px',
+                      opacity: heldId === player.id ? 0.3 : 1,
                     }}
                   >
                     <PlayerPhoto player={player} size={44} />
@@ -2118,7 +2328,7 @@
       { key: 'C', label: 'CENTRES', short: 'C', slots: [{ key: 'LW', pos: 'W', x: 11, y: 56 }, { key: 'C', pos: 'C', x: 50, y: 57 }, { key: 'RW', pos: 'W', x: 89, y: 56 }] },
       { key: 'HF', label: 'HALF FORWARDS', short: 'HF', slots: [{ key: 'LHF', pos: 'HFF', x: 13, y: 74 }, { key: 'CHF', pos: 'CHF', x: 50, y: 76 }, { key: 'RHF', pos: 'HFF', x: 87, y: 74 }] },
       { key: 'F', label: 'FORWARDS', short: 'F', slots: [{ key: 'LFP', pos: 'FP', x: 15, y: 90 }, { key: 'FF', pos: 'FF', x: 50, y: 92 }, { key: 'RFP', pos: 'FP', x: 85, y: 90 }] },
-      { key: 'FOL', label: 'FOLLOWERS', short: 'FOL', slots: [{ key: 'R', pos: 'R', x: 50, y: 39 }, { key: 'RR', pos: 'RR', x: 19, y: 41 }, { key: 'ROV', pos: 'ROV', x: 81, y: 41 }] },
+      { key: 'FOL', label: 'FOLLOWERS', short: 'FOL', slots: [{ key: 'R', pos: 'R', x: 50, y: 39 }, { key: 'RR', pos: 'RR', x: 17, y: 41 }, { key: 'ROV', pos: 'ROV', x: 83, y: 41 }] },
     ];
     const TEAM_SLOTS = TEAM_LINES.flatMap(l => l.slots);
     const BENCH_SIZE = 5;
@@ -2876,10 +3086,11 @@
 
     function App({ onSeason }) {
       const [fieldPlayers, setFieldPlayers] = useState(() => loadJSON(`carlton-board-${S_YEAR}`));
-      const [dragging, setDragging] = useState(null);
       const [filter, setFilter] = useState('ALL');
       const fieldRef = useRef(null);
-      const dragRef = useRef(false);
+      const benchRef = useRef(null);
+      const sideRef = useRef(null);
+      const k = useCardScale(fieldRef, benchRef);
 
       const [votes, setVotes] = useState(() => loadJSON(`carlton-bf-${S_YEAR}`));
       const [selectedRound, setSelectedRound] = useState('OR');
@@ -2923,6 +3134,7 @@
       const removePlayer = (player) => {
         const was = boardRef.current[player.id];
         if (!was) return;
+        landed.current.delete(player.id);
         setFieldPlayers(prev => { const n = { ...prev }; delete n[player.id]; return n; });
         showToast(`${player.name} removed`, () => setFieldPlayers(prev => {
           if (prev[player.id]) return prev;
@@ -2949,12 +3161,9 @@
       // --- Player card (single click; a double-click still removes) ---
       const [card, setCard] = useState(null);
       const cardTimer = useRef(null);
-      const downAt = useRef(null);
       const closeCard = useCallback(() => setCard(null), []);
       const openCard = (e, player, delay = 0) => {
         if (e.detail > 1) return;
-        // Field magnets follow the mouse while held, so a click that moved was really a nudge
-        if (delay && downAt.current && Math.hypot(e.clientX - downAt.current.x, e.clientY - downAt.current.y) > 4) return;
         const rect = e.currentTarget.getBoundingClientRect();
         clearTimeout(cardTimer.current);
         cardTimer.current = setTimeout(() => setCard({ player, rect }), delay);
@@ -2964,31 +3173,6 @@
         setCard(null);
         removePlayer(player);
       };
-
-      const handleMouseMove = useCallback((e) => {
-        if (!dragRef.current || !dragging || !fieldRef.current) return;
-        const rect = fieldRef.current.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * 100;
-        const y = ((e.clientY - rect.top) / rect.height) * 100;
-        setFieldPlayers(prev => ({
-          ...prev,
-          [dragging.id]: { x: Math.max(6, Math.min(94, x)), y: Math.max(3, Math.min(97, y)) }
-        }));
-      }, [dragging]);
-
-      const handleMouseUp = useCallback(() => {
-        dragRef.current = false;
-        setDragging(null);
-      }, []);
-
-      useEffect(() => {
-        window.addEventListener('mousemove', handleMouseMove);
-        window.addEventListener('mouseup', handleMouseUp);
-        return () => {
-          window.removeEventListener('mousemove', handleMouseMove);
-          window.removeEventListener('mouseup', handleMouseUp);
-        };
-      }, [handleMouseMove, handleMouseUp]);
 
       // --- Results (baked into data.js, refreshed via Squiggle) ---
       const [results, setResults] = useState(() => {
@@ -3030,93 +3214,96 @@
         if (d.board) setFieldPlayers(d.board);
       });
 
-      const handleSidebarDrag = (e, player) => {
-        e.dataTransfer.setData('player', JSON.stringify(player));
-      };
+      // --- Dragging cards ---
+      const landed = useRef(new Set());   // put down by hand: already in place, so no entrance animation
+      const flip = useRef(null);          // the other card in a swap, and where it was
+      const inRect = (r, x, y, m = 0) => x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m;
 
-      const handleDrop = (e) => {
-        e.preventDefault();
-        const data = e.dataTransfer.getData('player');
-        if (!data || !fieldRef.current) return;
-        const player = JSON.parse(data);
-        const rect = fieldRef.current.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * 100;
-        const y = ((e.clientY - rect.top) / rect.height) * 100;
-        setFieldPlayers(prev => ({
-          ...prev,
-          [player.id]: { x: Math.max(6, Math.min(94, x)), y: Math.max(3, Math.min(97, y)) }
-        }));
-      };
-
-      // --- Touch drag (pointer events; desktop mouse path unchanged) ---
-      const [touchDrag, setTouchDrag] = useState(null);
-      const touchRef = useRef(null);
-      const benchRef = useRef(null);
-
-      const startTouchDrag = (e, player, source) => {
-        if (e.pointerType === 'mouse') return;
-        touchRef.current = { player, source, startX: e.clientX, startY: e.clientY, active: source === 'field' };
-        if (source === 'field') {
-          setTouchDrag({ player, source, x: e.clientX, y: e.clientY });
+      // Where would the card land? A named spot when close to one, on top of another player (swap or
+      // replace), or right where it's held.
+      const findSpot = (px, py, cx, cy, player) => {
+        const board = boardRef.current;
+        const side = sideRef.current.getBoundingClientRect();
+        if (inRect(side, px, py)) return { key: 'list', zone: 'list' };
+        const bench = benchRef.current.getBoundingClientRect();
+        if (inRect(bench, px, py, 6)) {
+          let best = null;
+          benchRef.current.querySelectorAll('[data-bench]').forEach(el => {
+            const r = el.getBoundingClientRect();
+            const d = Math.abs(r.left + r.width / 2 - cx);
+            if (!best || d < best.d) best = { d, slot: +el.dataset.bench };
+          });
+          const other = Object.keys(board).map(Number).find(id => id !== player.id && board[id].isInterchange && board[id].slot === best.slot && playerById(id));
+          return { key: `bench:${best.slot}:${other || ''}`, zone: 'bench', to: { isInterchange: true, slot: best.slot }, other };
         }
+        const f = fieldRef.current.getBoundingClientRect();
+        if (!inRect(f, px, py, 30)) return null;
+        const near = (pos) => {
+          const dx = Math.abs(f.left + f.width * pos.x / 100 - cx), dy = Math.abs(f.top + f.height * pos.y / 100 - cy);
+          return dx < 66 * k && dy < 36 * k ? Math.hypot(dx, dy) : Infinity;
+        };
+        const others = Object.keys(board).map(Number).filter(id => id !== player.id && !board[id].isInterchange && playerById(id));
+        const other = others.filter(id => near(board[id]) < Infinity).sort((a, b) => near(board[a]) - near(board[b]))[0];
+        if (other) return { key: `on:${other}`, zone: 'field', to: { x: board[other].x, y: board[other].y }, other };
+        const slot = freeSpots(player.id).filter(s => near(s) < Infinity).sort((a, b) => near(a) - near(b))[0];
+        if (slot) return { key: `slot:${slot.key}`, zone: 'field', slot: slot.key, to: { x: slot.x, y: slot.y } };
+        return {
+          key: 'free', zone: 'field',
+          to: {
+            x: Math.max(8, Math.min(92, (cx - f.left) / f.width * 100)),
+            y: Math.max(4, Math.min(96, (cy - f.top) / f.height * 100)),
+          },
+        };
+      };
+      const freeSpots = (exceptId) => {
+        const taken = Object.keys(boardRef.current).map(Number)
+          .filter(id => id !== exceptId && !boardRef.current[id].isInterchange && playerById(id)).map(id => boardRef.current[id]);
+        return TEAM_SLOTS.filter(s => !taken.some(t => Math.abs(t.x - s.x) < 16 && Math.abs(t.y - s.y) < 8));
       };
 
-      useEffect(() => {
-        const move = (e) => {
-          const t = touchRef.current;
-          if (!t) return;
-          if (!t.active) {
-            const dx = e.clientX - t.startX, dy = e.clientY - t.startY;
-            if (Math.hypot(dx, dy) < 8) return;
-            if (t.source === 'sidebar' && Math.abs(dy) > Math.abs(dx) * 1.4) {
-              touchRef.current = null; // vertical intent: let the list scroll
-              return;
-            }
-            t.active = true;
+      const land = (spot, player, source) => {
+        if (spot.zone === 'list') { removePlayer(player); return null; }
+        const before = boardRef.current;
+        const next = { ...before, [player.id]: spot.to };
+        landed.current.add(player.id);
+        if (spot.other) {
+          const from = before[player.id];
+          const el = document.querySelector(`#root [data-card="${spot.other}"]`);
+          if (from) {
+            next[spot.other] = from;
+            landed.current.add(spot.other);
+            flip.current = el && { id: spot.other, rect: el.getBoundingClientRect() };
+          } else {
+            delete next[spot.other];
+            landed.current.delete(spot.other);
+            showToast(`${player.name} replaced ${playerById(spot.other).name}`, () => setFieldPlayers(before));
           }
-          setTouchDrag({ player: t.player, source: t.source, x: e.clientX, y: e.clientY });
-        };
-        const up = (e) => {
-          const t = touchRef.current;
-          touchRef.current = null;
-          setTouchDrag(null);
-          if (!t || !t.active) return;
-          const fr = fieldRef.current && fieldRef.current.getBoundingClientRect();
-          const br = benchRef.current && benchRef.current.getBoundingClientRect();
-          const inside = (r) => r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-          if (inside(fr)) {
-            const x = ((e.clientX - fr.left) / fr.width) * 100;
-            const y = ((e.clientY - fr.top) / fr.height) * 100;
-            setFieldPlayers(prev => ({
-              ...prev,
-              [t.player.id]: { x: Math.max(6, Math.min(94, x)), y: Math.max(3, Math.min(97, y)) }
-            }));
-          } else if (inside(br)) {
-            setFieldPlayers(prev => {
-              const usedSlots = Object.values(prev).filter(pp => pp.isInterchange).map(pp => pp.slot);
-              const nextSlot = [0, 1, 2, 3, 4].find(sl => !usedSlots.includes(sl));
-              if (nextSlot === undefined) return prev;
-              return { ...prev, [t.player.id]: { isInterchange: true, slot: nextSlot } };
-            });
-          } else if (t.source !== 'sidebar') {
-            removePlayer(t.player);
-          }
-        };
-        window.addEventListener('pointermove', move);
-        window.addEventListener('pointerup', up);
-        window.addEventListener('pointercancel', up);
-        return () => {
-          window.removeEventListener('pointermove', move);
-          window.removeEventListener('pointerup', up);
-          window.removeEventListener('pointercancel', up);
-        };
-      }, []);
-
-      const handleMagnetDown = (e, player) => {
-        downAt.current = { x: e.clientX, y: e.clientY };
-        dragRef.current = true;
-        setDragging(player);
+        }
+        setFieldPlayers(next);
+        const r = spot.zone === 'bench'
+          ? benchRef.current.querySelector(`[data-bench="${spot.to.slot}"]`).getBoundingClientRect()
+          : fieldRef.current.getBoundingClientRect();
+        return spot.zone === 'bench'
+          ? { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+          : { x: r.left + r.width * spot.to.x / 100, y: r.top + r.height * spot.to.y / 100 };
       };
+
+      const { held, spot, layer: heldLayer, startPress } = useCardDrag({ k, findSpot, land });
+
+      // The other half of a swap glides to its new place
+      useLayoutEffect(() => {
+        const f = flip.current;
+        flip.current = null;
+        if (!f || REDUCED_MOTION) return;
+        const el = document.querySelector(`#root [data-card="${f.id}"]`);
+        if (!el || !el.animate) return;
+        const r = el.getBoundingClientRect();
+        el.animate([{ transform: `translate(${f.rect.left - r.left}px, ${f.rect.top - r.top}px)` }, { transform: 'none' }], { duration: 320, easing: EASE_DRAWER });
+      }, [fieldPlayers]);
+
+      const dragNow = held && !held.dropping;
+      const heldHidden = (id) => held && held.player.id === id;
+      const spotLabel = !spot || !spot.other ? null : `${fieldPlayers[held.player.id] ? 'Swap with' : 'Replace'} ${surname(playerById(spot.other))}`;
 
       const cardStatus = card ? (!fieldPlayers[card.player.id] ? 'none' : fieldPlayers[card.player.id].isInterchange ? 'bench' : 'field') : null;
 
@@ -3253,20 +3440,35 @@
             <div style={{ flex: 1, minWidth: 0, containerType: 'size', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <div
               ref={fieldRef}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={handleDrop}
               style={{
                 height: 'min(100cqh, calc((100cqw - 120px) * 1.1667))',
                 aspectRatio: '480/560',
                 position: 'relative',
-                filter: 'drop-shadow(0 0 40px rgba(0,0,0,0.5))',
                 borderRadius: '50%',
               }}
             >
               <PositionLabels />
-              <Field />
+              <div style={{ width: '100%', height: '100%', filter: 'drop-shadow(0 0 40px rgba(0,0,0,0.5))' }}><Field /></div>
 
-              {Object.keys(fieldPlayers).length === 0 && (
+              {/* The 18 spots, shown while a card is in the hand */}
+              {TEAM_SLOTS.map(sl => {
+                const free = dragNow && freeSpots(held.player.id).some(f => f.key === sl.key);
+                const on = dragNow && spot && spot.slot === sl.key;
+                return (
+                  <div key={sl.key} style={{
+                    position: 'absolute', left: `${sl.x}%`, top: `${sl.y}%`, boxSizing: 'border-box',
+                    width: CARD_W * k, height: CARD_H * k, marginLeft: -CARD_W * k / 2, marginTop: -CARD_H * k / 2,
+                    borderRadius: 14 * k, pointerEvents: 'none',
+                    border: `${on ? 2 : 1.5}px ${on ? 'solid' : 'dashed'} rgba(255,255,255,${on ? 0.9 : 0.28})`,
+                    background: on ? 'rgba(255,255,255,0.16)' : 'rgba(6,13,26,0.10)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    color: `rgba(255,255,255,${on ? 0.95 : 0.4})`, fontSize: 12 * k, fontWeight: '700', letterSpacing: '1px',
+                    opacity: free ? 1 : 0, transition: `opacity 160ms ${EASE_OUT}, background-color 120ms ease, border-color 120ms ease`,
+                  }}>{sl.pos}</div>
+                );
+              })}
+
+              {Object.keys(fieldPlayers).length === 0 && !dragNow && (
                 <div style={{
                   position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)',
                   pointerEvents: 'none', textAlign: 'center', whiteSpace: 'nowrap',
@@ -3286,32 +3488,27 @@
                 const player = S_PLAYERS.find(p => p.id === parseInt(id));
                 if (!player) return null;
                 const dimmed = filter !== 'ALL' && player.position !== filter;
+                const isOther = dragNow && spot && spot.other === player.id;
                 return (
-                  <Magnet
+                  <div
                     key={id}
-                    player={player}
-                    isDragging={dragging?.id === player.id}
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData('player', JSON.stringify(player));
-                      e.dataTransfer.setData('source', 'field');
-                      dragRef.current = false;
-                      setDragging(null);
-                      setCard(null);
-                    }}
-                    onMouseDown={(e) => handleMagnetDown(e, player)}
-                    onPointerDown={(e) => startTouchDrag(e, player, 'field')}
+                    onPointerDown={(e) => startPress(e, player, 'field')}
                     onClick={(e) => openCard(e, player, 250)}
                     onDoubleClick={() => removeOnDblClick(player)}
                     style={{
-                      left: `${pos.x}%`,
-                      top: `${pos.y}%`,
-                      transform: 'translate(-50%, -50%)',
-                      opacity: dimmed ? 0.22 : 1,
+                      position: 'absolute', left: `${pos.x}%`, top: `${pos.y}%`,
+                      width: CARD_W * k, height: CARD_H * k, marginLeft: -CARD_W * k / 2, marginTop: -CARD_H * k / 2,
+                      cursor: 'grab', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none',
+                      zIndex: isOther ? 12 : 10,
+                      opacity: heldHidden(player.id) ? 0 : dimmed ? 0.22 : 1,
                       filter: dimmed ? 'saturate(0.3)' : 'none',
                       pointerEvents: dimmed ? 'none' : 'auto',
-                      transition: 'opacity 0.2s ease, filter 0.2s ease',
+                      transition: held ? 'none' : 'opacity 0.2s ease, filter 0.2s ease',
                     }}
-                  />
+                  >
+                    <MagnetCard player={player} k={k} enter={!landed.current.has(player.id)} />
+                    {isOther && <SwapMark k={k} label={spotLabel} />}
+                  </div>
                 );
               })}
             </div>
@@ -3321,21 +3518,6 @@
             {/* Interchange bench: full-width strip under the panel and field */}
             <div
               ref={benchRef}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                const data = e.dataTransfer.getData('player');
-                if (!data) return;
-                const player = JSON.parse(data);
-                const usedSlots = Object.values(fieldPlayers).filter(p => p.isInterchange).map(p => p.slot);
-                const nextSlot = [0,1,2,3,4].find(s => !usedSlots.includes(s));
-                if (nextSlot !== undefined) {
-                  setFieldPlayers(prev => ({
-                    ...prev,
-                    [player.id]: { isInterchange: true, slot: nextSlot }
-                  }));
-                }
-              }}
               style={{
                 flexShrink: 0,
                 background: `linear-gradient(145deg, ${CARLTON_NAVY_LIGHT} 0%, ${CARLTON_NAVY} 100%)`,
@@ -3352,7 +3534,7 @@
                 <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: '12px', fontWeight: '800', letterSpacing: '2px' }}>BENCH</div>
                 <div style={{ color: interchangeCount === 5 ? '#22c55e' : 'rgba(255,255,255,0.35)', fontSize: '11px', fontWeight: '700', marginTop: '3px' }}>{interchangeCount}/5</div>
               </div>
-              <div style={{ flex: 1, minWidth: 0, display: 'flex', gap: '10px' }}>
+              <div style={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'space-evenly' }}>
                 {[0, 1, 2, 3, 4].map(slot => {
                   const playerInSlot = Object.entries(fieldPlayers).find(
                     ([_, pos]) => pos.isInterchange && pos.slot === slot
@@ -3361,81 +3543,34 @@
                     ? S_PLAYERS.find(p => p.id === parseInt(playerInSlot[0]))
                     : null;
 
-                  if (player) {
-                    return (
-                      <div
-                        key={slot}
-                        draggable
-                        onDragStart={(e) => {
-                          e.dataTransfer.setData('player', JSON.stringify(player));
-                          e.dataTransfer.setData('source', 'interchange');
-                        }}
-                        onPointerDown={(e) => startTouchDrag(e, player, 'bench')}
-                        onClick={(e) => openCard(e, player, 250)}
-                        onDoubleClick={() => removeOnDblClick(player)}
-                        title={`${player.name} • ${player.height}cm • ${ageLabel(player.dob)}`}
-                        style={{
-                          flex: '1 1 0', minWidth: 0, height: '58px',
-                          background: `linear-gradient(145deg, ${CARLTON_NAVY_LIGHT} 0%, ${CARLTON_NAVY} 100%)`,
-                          border: player.captain ? '2px solid #fbbf24' : '1px solid rgba(255,255,255,0.15)',
-                          borderRadius: '12px',
-                          padding: '0 12px',
-                          display: 'flex', alignItems: 'center',
-                          cursor: 'grab',
-                          touchAction: 'none',
-                          position: 'relative',
-                          transition: `transform 160ms ${EASE_OUT}, box-shadow 150ms ease`,
-                          boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
-                        }}
-                      >
-                        {player.captain && (
-                          <div style={{
-                            position: 'absolute', top: -6, right: -6,
-                            background: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)',
-                            color: '#000',
-                            fontSize: '10px', fontWeight: '900',
-                            width: '18px', height: '18px', borderRadius: '50%',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          }}>C</div>
-                        )}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '9px', minWidth: 0, width: '100%' }}>
-                          <PlayerPhoto player={player} size={38} />
-                          <span style={{
-                            color: '#fff', fontWeight: '600', fontSize: '21px',
-                            fontFamily: "'Oswald', 'Inter', sans-serif",
-                            lineHeight: 1, letterSpacing: '0.5px',
-                            textShadow: '0 2px 5px rgba(0,0,0,0.55)',
-                            minWidth: '24px', textAlign: 'center', flexShrink: 0,
-                          }}>{numLabel(player)}</span>
-                          <div style={{ minWidth: 0, lineHeight: 1.2 }}>
-                            <div style={{ color: 'rgba(255,255,255,0.55)', fontSize: '10.5px', fontWeight: '600', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                              {player.name.split(' ')[0]}
-                            </div>
-                            <div style={{ color: '#fff', fontWeight: '700', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                              {player.name.split(' ').slice(1).join(' ')}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  }
-
+                  const on = dragNow && spot && spot.zone === 'bench' && spot.to.slot === slot;
                   return (
-                    <div
-                      key={slot}
-                      style={{
-                        flex: '1 1 0', minWidth: 0,
-                        height: '58px',
-                        border: '2px dashed rgba(255,255,255,0.12)',
-                        borderRadius: '12px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: 'rgba(255,255,255,0.25)',
-                        fontSize: '14px',
-                        fontWeight: '700',
-                        background: 'rgba(255,255,255,0.02)',
+                    <div key={slot} data-bench={slot} style={{ position: 'relative', flexShrink: 0, width: CARD_W * k, height: CARD_H * k }}>
+                      <div style={{
+                        position: 'absolute', inset: 0, boxSizing: 'border-box', borderRadius: 14 * k,
+                        border: `2px ${on ? 'solid' : 'dashed'} rgba(255,255,255,${on ? 0.9 : dragNow ? 0.28 : 0.12})`,
+                        background: on ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.02)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        color: `rgba(255,255,255,${on ? 0.95 : 0.25})`, fontSize: '14px', fontWeight: '700',
+                        transition: 'background-color 120ms ease, border-color 120ms ease',
                       }}>{slot + 1}</div>
+                      {player && (
+                        <div
+                          key={player.id}
+                          onPointerDown={(e) => startPress(e, player, 'bench')}
+                          onClick={(e) => openCard(e, player, 250)}
+                          onDoubleClick={() => removeOnDblClick(player)}
+                          style={{
+                            position: 'absolute', inset: 0, cursor: 'grab', touchAction: 'none',
+                            userSelect: 'none', WebkitUserSelect: 'none',
+                            opacity: heldHidden(player.id) ? 0 : 1,
+                          }}
+                        >
+                          <MagnetCard player={player} k={k} enter={!landed.current.has(player.id)} />
+                          {on && spot.other === player.id && <SwapMark k={k} label={spotLabel} />}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -3445,9 +3580,10 @@
           <Sidebar
             players={bench}
             selected={selectedPlayers}
-            onDragStart={handleSidebarDrag}
-            onPointerStart={startTouchDrag}
-            onRemovePlayer={removePlayer}
+            sideRef={sideRef}
+            heldId={held ? held.player.id : null}
+            removing={!!(dragNow && held.source !== 'list' && spot && spot.zone === 'list')}
+            onPointerStart={startPress}
             onOpenCard={openCard}
             filter={filter}
             setFilter={setFilter}
@@ -3487,24 +3623,7 @@
             </div>
           )}
 
-          {/* Touch drag ghost */}
-          {touchDrag && (
-            <div style={{
-              position: 'fixed', left: touchDrag.x, top: touchDrag.y,
-              transform: 'translate(-50%, -120%)', zIndex: 2000,
-              pointerEvents: 'none', opacity: 0.95,
-            }}>
-              <div style={{
-                background: `linear-gradient(145deg, ${CARLTON_NAVY_LIGHT} 0%, ${CARLTON_NAVY} 100%)`,
-                border: `1px solid ${(posColors[touchDrag.player.position] || {}).light || 'rgba(255,255,255,0.3)'}`,
-                borderRadius: '12px', padding: '8px 14px',
-                color: '#fff', fontWeight: '700', fontSize: '13px', whiteSpace: 'nowrap',
-                boxShadow: '0 16px 40px rgba(0,0,0,0.6)',
-              }}>
-                #{numLabel(touchDrag.player)} {touchDrag.player.name}
-              </div>
-            </div>
-          )}
+          {heldLayer}
         </div>
       );
     }
