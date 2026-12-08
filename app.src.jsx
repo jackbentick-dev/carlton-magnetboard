@@ -1642,114 +1642,108 @@
       return { held, spot, layer, startPress };
     };
 
-    // AFL field — bird's-eye oval at true proportions (165m x 138m, 1m ≈ 3px)
-    const Field = () => (
-      <svg viewBox="0 0 480 560" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
+    // AFL field — bird's-eye oval at true proportions (165m x 138m, 1m ≈ 3px).
+    // Broadcast-graphic style: straight mowing stripes, one crisp line weight,
+    // a dark apron and fence outside the boundary, goal posts drawn as posts from above.
+    // The centre square (165–315 x 205–355), goal squares and 50m arcs stay put:
+    // TEAM_SLOTS sit on them.
+    const LINE = 'rgba(255,255,255,0.9)';
+    const STRIPES = Array.from({ length: 20 }, (_, i) => i);
+    const Field = React.memo(() => (
+      <svg viewBox="0 0 480 560" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%', display: 'block' }}>
         <defs>
-          <radialGradient id="fieldGlow" cx="50%" cy="44%" r="74%">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.09)"/>
-            <stop offset="55%" stopColor="rgba(255,255,255,0.02)"/>
-            <stop offset="100%" stopColor="rgba(0,0,0,0.32)"/>
+          <clipPath id="turfClip"><ellipse cx="240" cy="280" rx="222" ry="262"/></clipPath>
+          <clipPath id="fieldClip"><ellipse cx="240" cy="280" rx="208" ry="248"/></clipPath>
+          <radialGradient id="turfLight" cx="50%" cy="42%" r="62%">
+            <stop offset="0%" stopColor="rgba(255,255,255,0.10)"/>
+            <stop offset="60%" stopColor="rgba(255,255,255,0)"/>
+            <stop offset="100%" stopColor="rgba(0,0,0,0.30)"/>
           </radialGradient>
-          <radialGradient id="towerGlow">
-            <stop offset="0%" stopColor="rgba(255,255,235,0.28)"/>
-            <stop offset="45%" stopColor="rgba(255,255,235,0.08)"/>
-            <stop offset="100%" stopColor="rgba(255,255,235,0)"/>
-          </radialGradient>
-          <clipPath id="fieldClip">
-            <ellipse cx="240" cy="280" rx="206" ry="246"/>
-          </clipPath>
+          <linearGradient id="stripeA" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#1d7a3f"/><stop offset="50%" stopColor="#228746"/><stop offset="100%" stopColor="#1d7a3f"/>
+          </linearGradient>
+          <linearGradient id="stripeB" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#186c37"/><stop offset="50%" stopColor="#1c773d"/><stop offset="100%" stopColor="#186c37"/>
+          </linearGradient>
         </defs>
 
-        {/* Crowd ring — dark stands around the oval */}
-        <ellipse cx="240" cy="280" rx="231" ry="271" fill="none" stroke="rgba(4,8,16,0.85)" strokeWidth="15"/>
-        <ellipse cx="240" cy="280" rx="224" ry="264" fill="none" stroke="rgba(148,163,184,0.10)" strokeWidth="3"/>
+        {/* Fence and apron outside the boundary */}
+        <ellipse cx="240" cy="280" rx="234" ry="274" fill="#0a1426" stroke="rgba(148,163,184,0.18)" strokeWidth="1"/>
+        <ellipse cx="240" cy="280" rx="226" ry="266" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="1"/>
 
-        {/* Light-tower glow */}
-        <circle cx="36" cy="64" r="46" fill="url(#towerGlow)"/>
-        <circle cx="444" cy="64" r="46" fill="url(#towerGlow)"/>
-        <circle cx="36" cy="496" r="46" fill="url(#towerGlow)"/>
-        <circle cx="444" cy="496" r="46" fill="url(#towerGlow)"/>
-        {[[36, 64], [444, 64], [36, 496], [444, 496]].map(([tx, ty], ti) => (
-          <g key={ti}>
-            <circle cx={tx - 5} cy={ty} r="1.6" fill="rgba(255,255,240,0.9)"/>
-            <circle cx={tx} cy={ty - 4} r="1.6" fill="rgba(255,255,240,0.9)"/>
-            <circle cx={tx + 5} cy={ty} r="1.6" fill="rgba(255,255,240,0.9)"/>
+        {/* Turf: straight mowing stripes across the ground */}
+        <g clipPath="url(#turfClip)">
+          {STRIPES.map(i => (
+            <rect key={i} x="0" y={i * 28} width="480" height="28" fill={i % 2 ? 'url(#stripeB)' : 'url(#stripeA)'}/>
+          ))}
+          {/* Darker apron between the boundary line and the fence */}
+          <ellipse cx="240" cy="280" rx="215" ry="255" fill="none" stroke="rgba(6,30,16,0.45)" strokeWidth="14"/>
+          <rect x="0" y="0" width="480" height="560" fill="url(#turfLight)"/>
+        </g>
+        <ellipse cx="240" cy="280" rx="222" ry="262" fill="none" stroke="rgba(0,0,0,0.35)" strokeWidth="1.5"/>
+
+        <g fill="none" stroke={LINE} strokeWidth="1.6" strokeLinecap="round">
+          {/* Boundary */}
+          <ellipse cx="240" cy="280" rx="208" ry="248" strokeWidth="2"/>
+
+          {/* 50m arcs, 50m from each goal line */}
+          <g clipPath="url(#fieldClip)">
+            <circle cx="240" cy="32" r="150"/>
+            <circle cx="240" cy="528" r="150"/>
+          </g>
+
+          {/* Centre square (50m) and centre circles (3m + 10m) */}
+          <rect x="165" y="205" width="150" height="150"/>
+          <circle cx="240" cy="280" r="15"/>
+          <circle cx="240" cy="280" r="4.5"/>
+          <line x1="225" y1="280" x2="255" y2="280"/>
+
+          {/* Goal squares (6.4m x 9m) and goal lines out to the behind posts */}
+          <rect x="230" y="32" width="20" height="27"/>
+          <rect x="230" y="501" width="20" height="27"/>
+          <line x1="211" y1="32.6" x2="269" y2="32.6" strokeWidth="1.2" opacity="0.7"/>
+          <line x1="211" y1="527.4" x2="269" y2="527.4" strokeWidth="1.2" opacity="0.7"/>
+
+          {/* Interchange gates on the wing */}
+          <line x1="36" y1="252" x2="26" y2="252" strokeWidth="2" opacity="0.6"/>
+          <line x1="36" y1="308" x2="26" y2="308" strokeWidth="2" opacity="0.6"/>
+        </g>
+
+        {/* Goal and behind posts, seen from above, with padding */}
+        {[32, 528].map(gy => (
+          <g key={gy}>
+            {[230, 250].map(px => <circle key={px} cx={px} cy={gy} r="3.2" fill="#ffffff" stroke="rgba(0,0,0,0.35)" strokeWidth="0.8"/>)}
+            {[211, 269].map(px => <circle key={px} cx={px} cy={gy} r="2.3" fill="#e2e8f0" stroke="rgba(0,0,0,0.35)" strokeWidth="0.8"/>)}
           </g>
         ))}
 
-        {/* Turf: concentric mowing rings, outside-in */}
-        <ellipse cx="240" cy="280" rx="222" ry="262" fill="#0f4a26"/>
-        {[1, 0.875, 0.75, 0.625, 0.5, 0.375, 0.25, 0.125].map((f, bi) => (
-          <ellipse key={bi} cx="240" cy="280" rx={218 * f} ry={258 * f}
-            fill={bi % 2 === 0 ? '#1a7a3c' : '#1f8945'}/>
-        ))}
-        <ellipse cx="240" cy="280" rx="218" ry="258" fill="url(#fieldGlow)"/>
-
-        {/* Boundary line */}
-        <ellipse cx="240" cy="280" rx="208" ry="248" fill="none" stroke="rgba(255,255,255,0.88)" strokeWidth="2"/>
-
-        {/* 50m arcs — true 50m radius from each goal line, clipped to the field */}
-        <g clipPath="url(#fieldClip)">
-          <circle cx="240" cy="32" r="150" fill="none" stroke="rgba(255,255,255,0.78)" strokeWidth="2"/>
-          <circle cx="240" cy="528" r="150" fill="none" stroke="rgba(255,255,255,0.78)" strokeWidth="2"/>
-        </g>
-
-        {/* Painted 50s on the arcs */}
-        {[[134, 148], [346, 148], [134, 432], [346, 432]].map(([lx, ly], li) => (
-          <text key={li} x={lx} y={ly} textAnchor="middle"
-            fill="rgba(255,255,255,0.75)" fontSize="15" fontWeight="600"
+        {/* Painted 50s, kept quiet */}
+        {[[128, 116], [352, 116], [128, 444], [352, 444]].map(([lx, ly], li) => (
+          <text key={li} x={lx} y={ly} textAnchor="middle" dominantBaseline="middle"
+            fill="rgba(255,255,255,0.32)" fontSize="13" fontWeight="600"
             fontFamily="Oswald, Inter, sans-serif" letterSpacing="1">50</text>
         ))}
-
-        {/* Centre square — 50m x 50m */}
-        <rect x="165" y="205" width="150" height="150" fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="2"/>
-
-        {/* Centre circles (3m + 10m) with wrestle line */}
-        <circle cx="240" cy="280" r="15" fill="none" stroke="rgba(255,255,255,0.8)" strokeWidth="1.8"/>
-        <circle cx="240" cy="280" r="4.5" fill="none" stroke="rgba(255,255,255,0.8)" strokeWidth="1.5"/>
-        <line x1="225" y1="280" x2="255" y2="280" stroke="rgba(255,255,255,0.8)" strokeWidth="1.5"/>
-
-        {/* Goal square + posts — top (6.4m wide, 9m deep) */}
-        <rect x="230" y="32" width="20" height="27" fill="none" stroke="rgba(255,255,255,0.78)" strokeWidth="1.6"/>
-        <line x1="230" y1="32" x2="230" y2="16" stroke="#f5f5f5" strokeWidth="3.5" strokeLinecap="round"/>
-        <line x1="250" y1="32" x2="250" y2="16" stroke="#f5f5f5" strokeWidth="3.5" strokeLinecap="round"/>
-        <line x1="211" y1="34" x2="211" y2="24" stroke="rgba(245,245,245,0.7)" strokeWidth="2.5" strokeLinecap="round"/>
-        <line x1="269" y1="34" x2="269" y2="24" stroke="rgba(245,245,245,0.7)" strokeWidth="2.5" strokeLinecap="round"/>
-
-        {/* Goal square + posts — bottom */}
-        <rect x="230" y="501" width="20" height="27" fill="none" stroke="rgba(255,255,255,0.78)" strokeWidth="1.6"/>
-        <line x1="230" y1="528" x2="230" y2="544" stroke="#f5f5f5" strokeWidth="3.5" strokeLinecap="round"/>
-        <line x1="250" y1="528" x2="250" y2="544" stroke="#f5f5f5" strokeWidth="3.5" strokeLinecap="round"/>
-        <line x1="211" y1="526" x2="211" y2="536" stroke="rgba(245,245,245,0.7)" strokeWidth="2.5" strokeLinecap="round"/>
-        <line x1="269" y1="526" x2="269" y2="536" stroke="rgba(245,245,245,0.7)" strokeWidth="2.5" strokeLinecap="round"/>
-
-        {/* Interchange gates on the members' wing */}
-        <line x1="33" y1="252" x2="23" y2="252" stroke="rgba(255,255,255,0.55)" strokeWidth="2.5"/>
-        <line x1="33" y1="308" x2="23" y2="308" stroke="rgba(255,255,255,0.55)" strokeWidth="2.5"/>
       </svg>
-    );
+    ));
 
-    // Position Labels
+    // Line labels down the left, level with each line of the ground
+    const POSITION_LABELS = [['FB', 9], ['HB', 25], ['C', 50], ['HF', 75], ['FF', 91]];
     const PositionLabels = () => (
-      <div style={{
-        position: 'absolute',
-        left: '-55px',
-        top: 0,
-        bottom: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        padding: '6% 0',
-      }}>
-        {['FB', 'HB', 'C', 'HF', 'FF'].map(label => (
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-58px', top: 0, bottom: 0, width: '46px', pointerEvents: 'none' }}>
+        {POSITION_LABELS.map(([label, y]) => (
           <div key={label} style={{
-            color: 'rgba(255,255,255,0.5)',
-            fontSize: '14px',
-            fontWeight: '800',
-            letterSpacing: '2px',
-            textShadow: '0 2px 4px rgba(0,0,0,0.5)',
-          }}>{label}</div>
+            position: 'absolute', top: `${y}%`, left: 0, right: 0,
+            transform: 'translateY(-50%)',
+            display: 'flex', alignItems: 'center', gap: '7px',
+          }}>
+            <span style={{
+              width: '26px', textAlign: 'right',
+              color: 'rgba(226,232,240,0.55)',
+              fontFamily: 'Oswald, Inter, sans-serif',
+              fontSize: '13px', fontWeight: 500, letterSpacing: '1.5px',
+            }}>{label}</span>
+            <span style={{ flex: 1, height: '1px', background: 'linear-gradient(90deg, rgba(226,232,240,0.28), rgba(226,232,240,0))' }}/>
+          </div>
         ))}
       </div>
     );

@@ -2543,299 +2543,277 @@ const useCardDrag = ({
   };
 };
 
-// AFL field — bird's-eye oval at true proportions (165m x 138m, 1m ≈ 3px)
-const Field = () => /*#__PURE__*/React.createElement("svg", {
+// AFL field — bird's-eye oval at true proportions (165m x 138m, 1m ≈ 3px).
+// Broadcast-graphic style: straight mowing stripes, one crisp line weight,
+// a dark apron and fence outside the boundary, goal posts drawn as posts from above.
+// The centre square (165–315 x 205–355), goal squares and 50m arcs stay put:
+// TEAM_SLOTS sit on them.
+const LINE = 'rgba(255,255,255,0.9)';
+const STRIPES = Array.from({
+  length: 20
+}, (_, i) => i);
+const Field = React.memo(() => /*#__PURE__*/React.createElement("svg", {
   viewBox: "0 0 480 560",
   preserveAspectRatio: "xMidYMid meet",
   style: {
     width: '100%',
-    height: '100%'
+    height: '100%',
+    display: 'block'
   }
-}, /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("radialGradient", {
-  id: "fieldGlow",
-  cx: "50%",
-  cy: "44%",
-  r: "74%"
-}, /*#__PURE__*/React.createElement("stop", {
-  offset: "0%",
-  stopColor: "rgba(255,255,255,0.09)"
-}), /*#__PURE__*/React.createElement("stop", {
-  offset: "55%",
-  stopColor: "rgba(255,255,255,0.02)"
-}), /*#__PURE__*/React.createElement("stop", {
-  offset: "100%",
-  stopColor: "rgba(0,0,0,0.32)"
-})), /*#__PURE__*/React.createElement("radialGradient", {
-  id: "towerGlow"
-}, /*#__PURE__*/React.createElement("stop", {
-  offset: "0%",
-  stopColor: "rgba(255,255,235,0.28)"
-}), /*#__PURE__*/React.createElement("stop", {
-  offset: "45%",
-  stopColor: "rgba(255,255,235,0.08)"
-}), /*#__PURE__*/React.createElement("stop", {
-  offset: "100%",
-  stopColor: "rgba(255,255,235,0)"
+}, /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("clipPath", {
+  id: "turfClip"
+}, /*#__PURE__*/React.createElement("ellipse", {
+  cx: "240",
+  cy: "280",
+  rx: "222",
+  ry: "262"
 })), /*#__PURE__*/React.createElement("clipPath", {
   id: "fieldClip"
 }, /*#__PURE__*/React.createElement("ellipse", {
   cx: "240",
   cy: "280",
-  rx: "206",
-  ry: "246"
+  rx: "208",
+  ry: "248"
+})), /*#__PURE__*/React.createElement("radialGradient", {
+  id: "turfLight",
+  cx: "50%",
+  cy: "42%",
+  r: "62%"
+}, /*#__PURE__*/React.createElement("stop", {
+  offset: "0%",
+  stopColor: "rgba(255,255,255,0.10)"
+}), /*#__PURE__*/React.createElement("stop", {
+  offset: "60%",
+  stopColor: "rgba(255,255,255,0)"
+}), /*#__PURE__*/React.createElement("stop", {
+  offset: "100%",
+  stopColor: "rgba(0,0,0,0.30)"
+})), /*#__PURE__*/React.createElement("linearGradient", {
+  id: "stripeA",
+  x1: "0",
+  y1: "0",
+  x2: "1",
+  y2: "0"
+}, /*#__PURE__*/React.createElement("stop", {
+  offset: "0%",
+  stopColor: "#1d7a3f"
+}), /*#__PURE__*/React.createElement("stop", {
+  offset: "50%",
+  stopColor: "#228746"
+}), /*#__PURE__*/React.createElement("stop", {
+  offset: "100%",
+  stopColor: "#1d7a3f"
+})), /*#__PURE__*/React.createElement("linearGradient", {
+  id: "stripeB",
+  x1: "0",
+  y1: "0",
+  x2: "1",
+  y2: "0"
+}, /*#__PURE__*/React.createElement("stop", {
+  offset: "0%",
+  stopColor: "#186c37"
+}), /*#__PURE__*/React.createElement("stop", {
+  offset: "50%",
+  stopColor: "#1c773d"
+}), /*#__PURE__*/React.createElement("stop", {
+  offset: "100%",
+  stopColor: "#186c37"
 }))), /*#__PURE__*/React.createElement("ellipse", {
   cx: "240",
   cy: "280",
-  rx: "231",
-  ry: "271",
-  fill: "none",
-  stroke: "rgba(4,8,16,0.85)",
-  strokeWidth: "15"
+  rx: "234",
+  ry: "274",
+  fill: "#0a1426",
+  stroke: "rgba(148,163,184,0.18)",
+  strokeWidth: "1"
 }), /*#__PURE__*/React.createElement("ellipse", {
   cx: "240",
   cy: "280",
-  rx: "224",
-  ry: "264",
+  rx: "226",
+  ry: "266",
   fill: "none",
-  stroke: "rgba(148,163,184,0.10)",
-  strokeWidth: "3"
-}), /*#__PURE__*/React.createElement("circle", {
-  cx: "36",
-  cy: "64",
-  r: "46",
-  fill: "url(#towerGlow)"
-}), /*#__PURE__*/React.createElement("circle", {
-  cx: "444",
-  cy: "64",
-  r: "46",
-  fill: "url(#towerGlow)"
-}), /*#__PURE__*/React.createElement("circle", {
-  cx: "36",
-  cy: "496",
-  r: "46",
-  fill: "url(#towerGlow)"
-}), /*#__PURE__*/React.createElement("circle", {
-  cx: "444",
-  cy: "496",
-  r: "46",
-  fill: "url(#towerGlow)"
-}), [[36, 64], [444, 64], [36, 496], [444, 496]].map(([tx, ty], ti) => /*#__PURE__*/React.createElement("g", {
-  key: ti
-}, /*#__PURE__*/React.createElement("circle", {
-  cx: tx - 5,
-  cy: ty,
-  r: "1.6",
-  fill: "rgba(255,255,240,0.9)"
-}), /*#__PURE__*/React.createElement("circle", {
-  cx: tx,
-  cy: ty - 4,
-  r: "1.6",
-  fill: "rgba(255,255,240,0.9)"
-}), /*#__PURE__*/React.createElement("circle", {
-  cx: tx + 5,
-  cy: ty,
-  r: "1.6",
-  fill: "rgba(255,255,240,0.9)"
-}))), /*#__PURE__*/React.createElement("ellipse", {
+  stroke: "rgba(255,255,255,0.05)",
+  strokeWidth: "1"
+}), /*#__PURE__*/React.createElement("g", {
+  clipPath: "url(#turfClip)"
+}, STRIPES.map(i => /*#__PURE__*/React.createElement("rect", {
+  key: i,
+  x: "0",
+  y: i * 28,
+  width: "480",
+  height: "28",
+  fill: i % 2 ? 'url(#stripeB)' : 'url(#stripeA)'
+})), /*#__PURE__*/React.createElement("ellipse", {
+  cx: "240",
+  cy: "280",
+  rx: "215",
+  ry: "255",
+  fill: "none",
+  stroke: "rgba(6,30,16,0.45)",
+  strokeWidth: "14"
+}), /*#__PURE__*/React.createElement("rect", {
+  x: "0",
+  y: "0",
+  width: "480",
+  height: "560",
+  fill: "url(#turfLight)"
+})), /*#__PURE__*/React.createElement("ellipse", {
   cx: "240",
   cy: "280",
   rx: "222",
   ry: "262",
-  fill: "#0f4a26"
-}), [1, 0.875, 0.75, 0.625, 0.5, 0.375, 0.25, 0.125].map((f, bi) => /*#__PURE__*/React.createElement("ellipse", {
-  key: bi,
-  cx: "240",
-  cy: "280",
-  rx: 218 * f,
-  ry: 258 * f,
-  fill: bi % 2 === 0 ? '#1a7a3c' : '#1f8945'
-})), /*#__PURE__*/React.createElement("ellipse", {
-  cx: "240",
-  cy: "280",
-  rx: "218",
-  ry: "258",
-  fill: "url(#fieldGlow)"
-}), /*#__PURE__*/React.createElement("ellipse", {
+  fill: "none",
+  stroke: "rgba(0,0,0,0.35)",
+  strokeWidth: "1.5"
+}), /*#__PURE__*/React.createElement("g", {
+  fill: "none",
+  stroke: LINE,
+  strokeWidth: "1.6",
+  strokeLinecap: "round"
+}, /*#__PURE__*/React.createElement("ellipse", {
   cx: "240",
   cy: "280",
   rx: "208",
   ry: "248",
-  fill: "none",
-  stroke: "rgba(255,255,255,0.88)",
   strokeWidth: "2"
 }), /*#__PURE__*/React.createElement("g", {
   clipPath: "url(#fieldClip)"
 }, /*#__PURE__*/React.createElement("circle", {
   cx: "240",
   cy: "32",
-  r: "150",
-  fill: "none",
-  stroke: "rgba(255,255,255,0.78)",
-  strokeWidth: "2"
+  r: "150"
 }), /*#__PURE__*/React.createElement("circle", {
   cx: "240",
   cy: "528",
-  r: "150",
-  fill: "none",
-  stroke: "rgba(255,255,255,0.78)",
-  strokeWidth: "2"
-})), [[134, 148], [346, 148], [134, 432], [346, 432]].map(([lx, ly], li) => /*#__PURE__*/React.createElement("text", {
-  key: li,
-  x: lx,
-  y: ly,
-  textAnchor: "middle",
-  fill: "rgba(255,255,255,0.75)",
-  fontSize: "15",
-  fontWeight: "600",
-  fontFamily: "Oswald, Inter, sans-serif",
-  letterSpacing: "1"
-}, "50")), /*#__PURE__*/React.createElement("rect", {
+  r: "150"
+})), /*#__PURE__*/React.createElement("rect", {
   x: "165",
   y: "205",
   width: "150",
-  height: "150",
-  fill: "none",
-  stroke: "rgba(255,255,255,0.75)",
-  strokeWidth: "2"
+  height: "150"
 }), /*#__PURE__*/React.createElement("circle", {
   cx: "240",
   cy: "280",
-  r: "15",
-  fill: "none",
-  stroke: "rgba(255,255,255,0.8)",
-  strokeWidth: "1.8"
+  r: "15"
 }), /*#__PURE__*/React.createElement("circle", {
   cx: "240",
   cy: "280",
-  r: "4.5",
-  fill: "none",
-  stroke: "rgba(255,255,255,0.8)",
-  strokeWidth: "1.5"
+  r: "4.5"
 }), /*#__PURE__*/React.createElement("line", {
   x1: "225",
   y1: "280",
   x2: "255",
-  y2: "280",
-  stroke: "rgba(255,255,255,0.8)",
-  strokeWidth: "1.5"
+  y2: "280"
 }), /*#__PURE__*/React.createElement("rect", {
   x: "230",
   y: "32",
   width: "20",
-  height: "27",
-  fill: "none",
-  stroke: "rgba(255,255,255,0.78)",
-  strokeWidth: "1.6"
-}), /*#__PURE__*/React.createElement("line", {
-  x1: "230",
-  y1: "32",
-  x2: "230",
-  y2: "16",
-  stroke: "#f5f5f5",
-  strokeWidth: "3.5",
-  strokeLinecap: "round"
-}), /*#__PURE__*/React.createElement("line", {
-  x1: "250",
-  y1: "32",
-  x2: "250",
-  y2: "16",
-  stroke: "#f5f5f5",
-  strokeWidth: "3.5",
-  strokeLinecap: "round"
-}), /*#__PURE__*/React.createElement("line", {
-  x1: "211",
-  y1: "34",
-  x2: "211",
-  y2: "24",
-  stroke: "rgba(245,245,245,0.7)",
-  strokeWidth: "2.5",
-  strokeLinecap: "round"
-}), /*#__PURE__*/React.createElement("line", {
-  x1: "269",
-  y1: "34",
-  x2: "269",
-  y2: "24",
-  stroke: "rgba(245,245,245,0.7)",
-  strokeWidth: "2.5",
-  strokeLinecap: "round"
+  height: "27"
 }), /*#__PURE__*/React.createElement("rect", {
   x: "230",
   y: "501",
   width: "20",
-  height: "27",
-  fill: "none",
-  stroke: "rgba(255,255,255,0.78)",
-  strokeWidth: "1.6"
-}), /*#__PURE__*/React.createElement("line", {
-  x1: "230",
-  y1: "528",
-  x2: "230",
-  y2: "544",
-  stroke: "#f5f5f5",
-  strokeWidth: "3.5",
-  strokeLinecap: "round"
-}), /*#__PURE__*/React.createElement("line", {
-  x1: "250",
-  y1: "528",
-  x2: "250",
-  y2: "544",
-  stroke: "#f5f5f5",
-  strokeWidth: "3.5",
-  strokeLinecap: "round"
+  height: "27"
 }), /*#__PURE__*/React.createElement("line", {
   x1: "211",
-  y1: "526",
-  x2: "211",
-  y2: "536",
-  stroke: "rgba(245,245,245,0.7)",
-  strokeWidth: "2.5",
-  strokeLinecap: "round"
-}), /*#__PURE__*/React.createElement("line", {
-  x1: "269",
-  y1: "526",
+  y1: "32.6",
   x2: "269",
-  y2: "536",
-  stroke: "rgba(245,245,245,0.7)",
-  strokeWidth: "2.5",
-  strokeLinecap: "round"
+  y2: "32.6",
+  strokeWidth: "1.2",
+  opacity: "0.7"
 }), /*#__PURE__*/React.createElement("line", {
-  x1: "33",
+  x1: "211",
+  y1: "527.4",
+  x2: "269",
+  y2: "527.4",
+  strokeWidth: "1.2",
+  opacity: "0.7"
+}), /*#__PURE__*/React.createElement("line", {
+  x1: "36",
   y1: "252",
-  x2: "23",
+  x2: "26",
   y2: "252",
-  stroke: "rgba(255,255,255,0.55)",
-  strokeWidth: "2.5"
+  strokeWidth: "2",
+  opacity: "0.6"
 }), /*#__PURE__*/React.createElement("line", {
-  x1: "33",
+  x1: "36",
   y1: "308",
-  x2: "23",
+  x2: "26",
   y2: "308",
-  stroke: "rgba(255,255,255,0.55)",
-  strokeWidth: "2.5"
-}));
+  strokeWidth: "2",
+  opacity: "0.6"
+})), [32, 528].map(gy => /*#__PURE__*/React.createElement("g", {
+  key: gy
+}, [230, 250].map(px => /*#__PURE__*/React.createElement("circle", {
+  key: px,
+  cx: px,
+  cy: gy,
+  r: "3.2",
+  fill: "#ffffff",
+  stroke: "rgba(0,0,0,0.35)",
+  strokeWidth: "0.8"
+})), [211, 269].map(px => /*#__PURE__*/React.createElement("circle", {
+  key: px,
+  cx: px,
+  cy: gy,
+  r: "2.3",
+  fill: "#e2e8f0",
+  stroke: "rgba(0,0,0,0.35)",
+  strokeWidth: "0.8"
+})))), [[128, 116], [352, 116], [128, 444], [352, 444]].map(([lx, ly], li) => /*#__PURE__*/React.createElement("text", {
+  key: li,
+  x: lx,
+  y: ly,
+  textAnchor: "middle",
+  dominantBaseline: "middle",
+  fill: "rgba(255,255,255,0.32)",
+  fontSize: "13",
+  fontWeight: "600",
+  fontFamily: "Oswald, Inter, sans-serif",
+  letterSpacing: "1"
+}, "50"))));
 
-// Position Labels
+// Line labels down the left, level with each line of the ground
+const POSITION_LABELS = [['FB', 9], ['HB', 25], ['C', 50], ['HF', 75], ['FF', 91]];
 const PositionLabels = () => /*#__PURE__*/React.createElement("div", {
+  "aria-hidden": "true",
   style: {
     position: 'absolute',
-    left: '-55px',
+    left: '-58px',
     top: 0,
     bottom: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'space-between',
-    padding: '6% 0'
+    width: '46px',
+    pointerEvents: 'none'
   }
-}, ['FB', 'HB', 'C', 'HF', 'FF'].map(label => /*#__PURE__*/React.createElement("div", {
+}, POSITION_LABELS.map(([label, y]) => /*#__PURE__*/React.createElement("div", {
   key: label,
   style: {
-    color: 'rgba(255,255,255,0.5)',
-    fontSize: '14px',
-    fontWeight: '800',
-    letterSpacing: '2px',
-    textShadow: '0 2px 4px rgba(0,0,0,0.5)'
+    position: 'absolute',
+    top: `${y}%`,
+    left: 0,
+    right: 0,
+    transform: 'translateY(-50%)',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '7px'
   }
-}, label)));
+}, /*#__PURE__*/React.createElement("span", {
+  style: {
+    width: '26px',
+    textAlign: 'right',
+    color: 'rgba(226,232,240,0.55)',
+    fontFamily: 'Oswald, Inter, sans-serif',
+    fontSize: '13px',
+    fontWeight: 500,
+    letterSpacing: '1.5px'
+  }
+}, label), /*#__PURE__*/React.createElement("span", {
+  style: {
+    flex: 1,
+    height: '1px',
+    background: 'linear-gradient(90deg, rgba(226,232,240,0.28), rgba(226,232,240,0))'
+  }
+}))));
 
 // Premium Sidebar
 const Sidebar = ({

@@ -142,3 +142,8 @@ Jack asked for these on 13 Nov 2026 ("don't lose the Carlton themes": the navy p
 - Verify before claiming done. Run the build and headless render, and check data against sources. Never invent player data. If a source is ambiguous (e.g. a recruit's jersey number), leave it null and say so.
 - The user wants direct, concise answers and pushback where warranted, without flattery.
 - Jack has **no coding experience**. Explain outcomes in plain language (what changed on the board or phone, what he needs to tap), not git, terminals or file names. Do technical steps for him rather than handing them over.
+
+## Ground drawing (8 Dec 2026)
+- `Field` is a broadcast-style SVG: straight mowing stripes (`stripeA`/`stripeB`, 28px), one line colour `LINE` at 1.6px (boundary 2px), dark apron + fence outside the boundary, goal/behind posts drawn as dots from above, quiet painted 50s inside the arcs. No light towers.
+- Geometry is fixed because `TEAM_SLOTS` sit on it: centre square 165–315 x 205–355, goal squares at y 32/501, 50m arcs r150 from (240,32)/(240,528).
+- `PositionLabels` are placed at each line's height (`POSITION_LABELS`: FB 9%, HB 25%, C 50%, HF 75%, FF 91%) with a fading tick, Oswald.
