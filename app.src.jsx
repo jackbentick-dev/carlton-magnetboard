@@ -2325,12 +2325,24 @@
     const TEAM_LINES = [
       { key: 'B', label: 'BACKS', short: 'B', slots: [{ key: 'LBP', pos: 'BP', x: 15, y: 10 }, { key: 'FB', pos: 'FB', x: 50, y: 8 }, { key: 'RBP', pos: 'BP', x: 85, y: 10 }] },
       { key: 'HB', label: 'HALF BACKS', short: 'HB', slots: [{ key: 'LHB', pos: 'HBF', x: 13, y: 26 }, { key: 'CHB', pos: 'CHB', x: 50, y: 24 }, { key: 'RHB', pos: 'HBF', x: 87, y: 26 }] },
-      { key: 'C', label: 'CENTRES', short: 'C', slots: [{ key: 'LW', pos: 'W', x: 11, y: 56 }, { key: 'C', pos: 'C', x: 50, y: 57 }, { key: 'RW', pos: 'W', x: 89, y: 56 }] },
+      { key: 'C', label: 'CENTRES', short: 'C', slots: [{ key: 'LW', pos: 'W', x: 11, y: 50 }, { key: 'C', pos: 'C', x: 34, y: 63.4 }, { key: 'RW', pos: 'W', x: 89, y: 50 }] },
       { key: 'HF', label: 'HALF FORWARDS', short: 'HF', slots: [{ key: 'LHF', pos: 'HFF', x: 13, y: 74 }, { key: 'CHF', pos: 'CHF', x: 50, y: 76 }, { key: 'RHF', pos: 'HFF', x: 87, y: 74 }] },
       { key: 'F', label: 'FORWARDS', short: 'F', slots: [{ key: 'LFP', pos: 'FP', x: 15, y: 90 }, { key: 'FF', pos: 'FF', x: 50, y: 92 }, { key: 'RFP', pos: 'FP', x: 85, y: 90 }] },
-      { key: 'FOL', label: 'FOLLOWERS', short: 'FOL', slots: [{ key: 'R', pos: 'R', x: 50, y: 39 }, { key: 'RR', pos: 'RR', x: 17, y: 41 }, { key: 'ROV', pos: 'ROV', x: 83, y: 41 }] },
+      { key: 'FOL', label: 'FOLLOWERS', short: 'FOL', slots: [{ key: 'R', pos: 'R', x: 34, y: 36.6 }, { key: 'RR', pos: 'RR', x: 66, y: 36.6 }, { key: 'ROV', pos: 'ROV', x: 66, y: 63.4 }] },
     ];
     const TEAM_SLOTS = TEAM_LINES.flatMap(l => l.slots);
+    // Ruck on the top-left corner of the centre square, the mids on the other three (8 Dec 2026).
+    // Saved boards with players still on the old midfield spots move with them.
+    const OLD_SPOTS = { '50,39': 'R', '19,41': 'RR', '17,41': 'RR', '81,41': 'ROV', '83,41': 'ROV', '50,57': 'C', '11,56': 'LW', '89,56': 'RW' };
+    const loadBoard = () => {
+      const b = loadJSON(`carlton-board-${S_YEAR}`);
+      Object.values(b).forEach(p => {
+        const key = !p.isInterchange && OLD_SPOTS[`${p.x},${p.y}`];
+        const to = key && TEAM_SLOTS.find(s => s.key === key);
+        if (to) { p.x = to.x; p.y = to.y; }
+      });
+      return b;
+    };
     const BENCH_SIZE = 5;
     const playerById = (id) => S_PLAYERS.find(p => p.id === id);
     const surname = (p) => p.name.split(' ').slice(1).join(' ') || p.name;
@@ -3085,7 +3097,7 @@
     };
 
     function App({ onSeason }) {
-      const [fieldPlayers, setFieldPlayers] = useState(() => loadJSON(`carlton-board-${S_YEAR}`));
+      const [fieldPlayers, setFieldPlayers] = useState(loadBoard);
       const [filter, setFilter] = useState('ALL');
       const fieldRef = useRef(null);
       const benchRef = useRef(null);
@@ -4659,7 +4671,7 @@
     );
 
     function MobileApp({ onSeason }) {
-      const [board, setBoard] = useState(() => loadJSON(`carlton-board-${S_YEAR}`));
+      const [board, setBoard] = useState(loadBoard);
       const [votes, setVotes] = useState(() => loadJSON(`carlton-bf-${S_YEAR}`));
       // Straight after a game (up to two days on) with votes still to give, open on B&F votes
       const [tab, setTab] = useState(() => {

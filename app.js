@@ -3841,17 +3841,17 @@ const TEAM_LINES = [{
     key: 'LW',
     pos: 'W',
     x: 11,
-    y: 56
+    y: 50
   }, {
     key: 'C',
     pos: 'C',
-    x: 50,
-    y: 57
+    x: 34,
+    y: 63.4
   }, {
     key: 'RW',
     pos: 'W',
     x: 89,
-    y: 56
+    y: 50
   }]
 }, {
   key: 'HF',
@@ -3900,21 +3900,45 @@ const TEAM_LINES = [{
   slots: [{
     key: 'R',
     pos: 'R',
-    x: 50,
-    y: 39
+    x: 34,
+    y: 36.6
   }, {
     key: 'RR',
     pos: 'RR',
-    x: 17,
-    y: 41
+    x: 66,
+    y: 36.6
   }, {
     key: 'ROV',
     pos: 'ROV',
-    x: 83,
-    y: 41
+    x: 66,
+    y: 63.4
   }]
 }];
 const TEAM_SLOTS = TEAM_LINES.flatMap(l => l.slots);
+// Ruck on the top-left corner of the centre square, the mids on the other three (8 Dec 2026).
+// Saved boards with players still on the old midfield spots move with them.
+const OLD_SPOTS = {
+  '50,39': 'R',
+  '19,41': 'RR',
+  '17,41': 'RR',
+  '81,41': 'ROV',
+  '83,41': 'ROV',
+  '50,57': 'C',
+  '11,56': 'LW',
+  '89,56': 'RW'
+};
+const loadBoard = () => {
+  const b = loadJSON(`carlton-board-${S_YEAR}`);
+  Object.values(b).forEach(p => {
+    const key = !p.isInterchange && OLD_SPOTS[`${p.x},${p.y}`];
+    const to = key && TEAM_SLOTS.find(s => s.key === key);
+    if (to) {
+      p.x = to.x;
+      p.y = to.y;
+    }
+  });
+  return b;
+};
 const BENCH_SIZE = 5;
 const playerById = id => S_PLAYERS.find(p => p.id === id);
 const surname = p => p.name.split(' ').slice(1).join(' ') || p.name;
@@ -5148,7 +5172,7 @@ const Modal = ({
 function App({
   onSeason
 }) {
-  const [fieldPlayers, setFieldPlayers] = useState(() => loadJSON(`carlton-board-${S_YEAR}`));
+  const [fieldPlayers, setFieldPlayers] = useState(loadBoard);
   const [filter, setFilter] = useState('ALL');
   const fieldRef = useRef(null);
   const benchRef = useRef(null);
@@ -8051,7 +8075,7 @@ const MenuGroup = ({
 function MobileApp({
   onSeason
 }) {
-  const [board, setBoard] = useState(() => loadJSON(`carlton-board-${S_YEAR}`));
+  const [board, setBoard] = useState(loadBoard);
   const [votes, setVotes] = useState(() => loadJSON(`carlton-bf-${S_YEAR}`));
   // Straight after a game (up to two days on) with votes still to give, open on B&F votes
   const [tab, setTab] = useState(() => {
